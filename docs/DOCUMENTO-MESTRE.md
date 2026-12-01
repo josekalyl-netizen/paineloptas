@@ -801,3 +801,6 @@ Pedido: "guarda todas as informações, apaga tudo do frontend, quero apenas uma
   - Mogi nov/26 ainda não tem relatório. Ali entra a 1ª parcela das propostas do SisWeb: 23.671,62.
   - 2026 (jan–nov): receita 305.573,43 (Consolação 105.598,16 · Mogi 199.975,27) − custo 530.821,52 = **−225.248,09**.
   - Parcelas seguintes e vitalício: segundo o usuário, serão o lucro, mostrados num **outro painel**. Por enquanto **não aparecem** em nenhuma tela, mas continuam calculados e guardados (aba Recebimentos, Vitalício e Ano, todas escondidas).
+- **Atualização (01/12/2026): custo = só salário e benefícios do relatório SisWeb, sem estimativa.** Itens A (salário, inclusive o da Joana) e C (benefícios), no mês escrito na descrição. O mês cujo salário ou benefício ainda não veio fica sem esse custo, até o relatório chegar.
+  - 2026 (jan–nov): receita 305.573,43 − custo 419.705,13 (Consolação 230.737,16 · Mogi 188.967,97) = **−114.131,70**.
+  - Ainda sem salário no relatório: Mogi set, out e nov; Consolação nov (só os benefícios vieram).

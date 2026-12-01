@@ -2501,12 +2501,11 @@ function resMes(m, u) {
   o.resultado = r2(o.receita - o.custo); o.outros = r2(r2(o.imposto + o.provisao) + o.mkt); o.final = r2(o.resultado - o.outros);
   return o;
 }
-// Salário + benefícios do mês (pedido de 01/12/2026: a 1ª aba só tem esse custo). Mês com relatório: itens A (salário) e C (benefícios),
-// no mês escrito na descrição, com a estimativa pela média de 3 meses quando ainda não chegou. Mês sem relatório: média de salário + benefícios.
+// Custo da tela única (01/12/2026: "salário e benefício, no caso do relatório SisWeb"): só salário (tipo A) e benefícios (tipo C)
+// que vieram nos relatórios, no mês escrito na descrição. Sem estimativa: mês cujo salário/benefício ainda não veio fica sem esse custo.
 function salBen(k, u) {
-  return soma2(u ? [u] : REGRAS.unidades, function (x) { var c = custosUnidade(x, k);
-    if (c.comp) return soma2(c.comp.sai.filter(function (s) { return s.t && (s.t[0] === 'A' || s.t[0] === 'C'); }), function (s) { return s.valor; });
-    return c.folhaRel != null ? c.folhaRel : r2(r2((c.salariosBrutos || 0) + (c.vr || 0)) + (c.vt || 0)); });
+  return soma2(u ? [u] : REGRAS.unidades, function (x) { var c = custosUnidade(x, k); if (!c.comp) return 0;
+    return soma2(c.comp.sai.filter(function (s) { return s.t && (s.t[0] === 'A' || s.t[0] === 'C') && !s.est; }), function (s) { return s.valor; }); });
 }
 function vRes(qual) {
   var el = document.getElementById('v-' + qual); if (!el) return;
@@ -2520,11 +2519,11 @@ function vRes(qual) {
   var h = '<div class="subtabs" style="margin:0 0 14px">' + [['', 'Optas (as duas)']].concat(REGRAS.unidades.map(function (x) { return [x, x]; })).map(function (x) { return '<button class="stab' + (x[0] === u ? ' on' : '') + '" data-a="resUnid" data-p="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   var bloco = function (lbl, v, cls, sub) { return '<div class="box"><div class="lbl">' + lbl + '</div><div class="v ' + cls + '">' + brl(v) + '</div>' + (sub ? '<div class="m">' + sub + '</div>' : '') + '</div>'; };
   if (simples) {
-    h += '<div class="grid g3">' + bloco('Receita · ' + ano, T.receita, 'gr', 'ato da venda: 1ª parcela') + bloco('Custo · ' + ano, T.custo, 'rd', 'salário e benefícios') + bloco('Resultado · ' + ano, T.resultado, cor(T.resultado), T.receita ? 'margem ' + pct(T.resultado / T.receita, 1) : '') + '</div>';
+    h += '<div class="grid g3">' + bloco('Receita · ' + ano, T.receita, 'gr', 'ato da venda: 1ª parcela') + bloco('Custo · ' + ano, T.custo, 'rd', 'salário e benefícios do relatório SisWeb') + bloco('Resultado · ' + ano, T.resultado, cor(T.resultado), T.receita ? 'margem ' + pct(T.resultado / T.receita, 1) : '') + '</div>';
     h += '<div class="box mt"><div class="lbl">' + (u || 'Optas') + ' · receita (ato da venda) − custo, mês a mês</div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Receita (ato da venda)</th><th class="r">Custo (salário e benefícios)</th><th class="r">Resultado</th><th class="r">Margem</th></tr></thead><tbody>'
       + ms.map(function (o) { return '<tr><td>' + mesLabel(o.k) + (o.sem.length ? ' <span class="tag pend">sem relatório' + (u ? '' : ' · ' + o.sem.join(', ')) + '</span>' : '') + '</td><td class="r gr">' + brl(o.receita) + '</td><td class="r rd">' + brl(o.custo) + '</td><td class="r ' + cor(o.resultado) + '"><b>' + brl(o.resultado) + '</b></td><td class="r mu">' + (o.receita ? pct(o.resultado / o.receita, 1) : '—') + '</td></tr>'; }).join('')
       + '<tr class="tot"><td><b>Total</b></td><td class="r gr"><b>' + brl(T.receita) + '</b></td><td class="r rd"><b>' + brl(T.custo) + '</b></td><td class="r ' + cor(T.resultado) + '"><b>' + brl(T.resultado) + '</b></td><td class="r mu">' + (T.receita ? pct(T.resultado / T.receita, 1) : '—') + '</td></tr></tbody></table></div>'
-      + '<p class="m mt"><b>Receita</b> = ato da venda: 100% da 1ª parcela das vendas, como vem no relatório (parcelas seguintes, vitalício e créditos não entram). <b>Custo</b> = salário e benefícios, o que veio nos relatórios, cada um no mês escrito na descrição; mês em que ainda não chegou = média dos últimos 3 meses.</p></div>';
+      + '<p class="m mt"><b>Receita</b> = ato da venda: 100% da 1ª parcela das vendas, como vem no relatório (parcelas seguintes, vitalício e créditos não entram). <b>Custo</b> = só salário e benefícios que vieram no relatório do SisWeb, no mês escrito na descrição. Sem estimativa: mês cujo salário ou benefício ainda não veio fica sem esse custo.</p></div>';
   } else {
     h += '<div class="grid g4">' + bloco('Resultado da operação · ' + ano, T.resultado, cor(T.resultado), 'receita − custo de operação') + bloco('Outros custos · ' + ano, T.outros, 'rd', 'imposto ' + brl(T.imposto) + ' · provisão ' + brl(T.provisao) + ' · marketing ' + brl(T.mkt)) + bloco('Resultado final · ' + ano, T.final, cor(T.final), T.receita ? 'margem ' + pct(T.final / T.receita, 1) : '') + '<div class="box"><div class="lbl">Meses no positivo</div><div class="v">' + ms.filter(function (o) { return o.final >= 0; }).length + ' de ' + ms.length + '</div><div class="m">depois dos outros custos</div></div>' + '</div>';
     h += '<div class="box mt"><div class="lbl">' + (u || 'Optas') + ' · resultado tirando os outros custos, mês a mês</div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Resultado da operação</th><th class="r">Imposto</th><th class="r">Provisão 13º/férias</th><th class="r">Marketing</th><th class="r">Resultado final</th></tr></thead><tbody>'
