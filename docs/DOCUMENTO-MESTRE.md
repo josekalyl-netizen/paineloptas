@@ -757,3 +757,23 @@ Mogi 2026 (jan–out): investido R$ 87.926,48 · 1ª parcela R$ 172.406,43 · im
 - Resultado 2026 (jan–nov): a receber R$ 1.123.525,89; custos R$ 985.011,79; lucro bruto R$ 138.514,10; lucro líquido R$ 50.587,62.
 
 **Levantamento dos relatórios (26/11/2026):** 23 relatórios (PDF = CSV ao centavo: 3.816 linhas, 231 créditos/débitos); toda linha e todo crédito/débito entra no painel. Faltam o relatório de Consolação com previsão em outubro/2026 e o de Mogi de novembro/2026.
+
+### Menos poluição visual (01/12/2026)
+
+Pedido: "menos poluição visual e com menos abas, sem apagar dados importantes". Nenhum dado foi removido.
+
+- **13 abas viraram 5**, cada uma com sub-abas:
+  - Resumo: Mês · Ano · Alertas
+  - Unidades: Consolação · Mogi
+  - Dinheiro: A receber · Recebimentos · Vitalício · Financeiro
+  - Vendas e marketing: Comercial · ROI e investimentos
+  - Ajustes: Pendências · Regras (não aparece na versão publicada)
+- Os links antigos (#ano, #roi, ...) continuam abrindo a tela certa.
+- **Tabelas de detalhe ficam recolhidas**, com "ver ▾" no título. Clicou, abre; o painel lembra o que foi aberto até recarregar a página:
+  - Visão geral: "Indicadores do mês", que repetia os números do topo;
+  - Ano: mês a mês de cada unidade;
+  - A receber: proposta a proposta, canceladas e não recebidas em 90 dias;
+  - Recebimentos: propostas fora do SisWeb e os dois quadros de créditos e débitos;
+  - Vitalício: mês a mês, carteira por unidade e carteira × vendas novas;
+  - Comercial: médias de vendas por mês e média por vendedor;
+  - Regras: grade de comissões das operadoras, fórmulas do sistema e "fora do escopo".

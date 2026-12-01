@@ -35,7 +35,12 @@ button,input,select,textarea{resize:vertical;font:inherit;color:inherit}
 .tab{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .tab:hover{color:var(--ink)}
 .tab.on{color:var(--or-d);border-bottom-color:var(--or)}
-.tab .n{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.tab .n,.stab .n{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.subtabs{display:flex;gap:6px;margin:-8px 0 16px;overflow-x:auto;scrollbar-width:none}.subtabs::-webkit-scrollbar{display:none}
+.stab{border:1px solid var(--line);background:none;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.stab:hover{color:var(--ink)}.stab.on{background:var(--or);border-color:var(--or);color:#fff}
+.box.dob>details>summary{cursor:pointer;list-style:none;margin:0}.box.dob>details>summary::-webkit-details-marker{display:none}.box.dob>details>summary::after{content:"ver ▾";float:right;font-size:12px;color:var(--or-d);text-transform:none;letter-spacing:0}.box.dob>details[open]>summary::after{content:"fechar ▴"}.box.dob>details[open]>summary{margin-bottom:10px}
+details.mais{margin-top:22px}details.mais>summary{cursor:pointer;font-weight:600;color:var(--or-d);list-style:none;padding:10px 0}details.mais>summary::before{content:"+ "}details[open].mais>summary::before{content:"− "}
 .view{display:none}.view.on{display:block}
 /* layout */
 .grid{display:grid;gap:14px}
@@ -200,7 +205,7 @@ i.pc{display:block;font-style:normal;font-family:var(--body);font-weight:600;fon
 .yc i{display:block;width:70%;max-width:34px;border-radius:4px}
 .yc i.g{background:var(--green);border-radius:4px 4px 0 0}.yc i.r{background:var(--red);border-radius:0 0 4px 4px}
 .yc span{font-size:11px;color:var(--mute);text-transform:capitalize}
-@media print{.tabs,.hd .meta,.demo,.btn,.ft,.toast,.x{display:none!important}.view{display:none!important}.view.on{display:block!important}body{background:#fff}.box{box-shadow:none;border:1px solid var(--line)}}
+@media print{.tabs,.subtabs,.hd .meta,.demo,.btn,.ft,.toast,.x{display:none!important}.view{display:none!important}.view.on{display:block!important}body{background:#fff}.box{box-shadow:none;border:1px solid var(--line)}}
 .tl{position:relative;margin-left:8px;border-left:2px solid var(--peach);padding-left:18px}
 .tld{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--or-d);margin:14px 0 6px;position:relative}
 .tld:first-child{margin-top:0}
@@ -286,7 +291,7 @@ html,body{overflow-x:hidden}
   .wrap{padding:12px 12px 32px}
   .hd{gap:10px}.hd img{height:40px}.hd .k{font-size:10px;letter-spacing:.1em}.hd h1{font-size:20px}
   .hd .meta{gap:6px}.pill{font-size:11px;padding:5px 9px}
-  .tabs{margin:12px -12px 14px;padding:0 12px;gap:0}.tab{padding:10px 10px;font-size:13px}
+  .tabs{margin:12px -12px 14px;padding:0 12px;gap:0}.subtabs{margin:-6px -12px 12px;padding:0 12px}.tab{padding:10px 10px;font-size:13px}
   .box{padding:14px 14px;border-radius:12px}
   .sec{font-size:17px;margin:20px 0 8px}
   .v{font-size:22px}.v.sm{font-size:18px}
@@ -326,20 +331,13 @@ html,body{overflow-x:hidden}
   </header>
 
   <nav class="tabs" id="tabs">
-    <button class="tab on" data-v="geral">Visão geral</button>
-    <button class="tab" data-v="consolacao">Consolação</button>
-    <button class="tab" data-v="mogi">Mogi</button>
-    <button class="tab" data-v="ano">Ano</button>
-    <button class="tab" data-v="vit">Vitalício</button>
-    <button class="tab" data-v="arec">A receber</button>
-    <button class="tab" data-v="rec">Recebimentos</button>
-    <button class="tab" data-v="fin">Financeiro</button>
-    <button class="tab" data-v="com">Comercial</button>
-    <button class="tab" data-v="roi">ROI &amp; investimentos</button>
-    <button class="tab" data-v="ale">Alertas <span class="n" id="nAlertas">0</span></button>
-    <button class="tab" data-v="pen">Pendências</button>
-    <button class="tab" data-v="reg">Regras</button>
+    <button class="tab on" data-g="resumo">Resumo <span class="n" id="nAlertas">0</span></button>
+    <button class="tab" data-g="unidades">Unidades</button>
+    <button class="tab" data-g="dinheiro">Dinheiro</button>
+    <button class="tab" data-g="vendas">Vendas e marketing</button>
+    <button class="tab" data-g="ajustes">Ajustes</button>
   </nav>
+  <nav class="subtabs" id="subtabs"></nav>
 
   <form class="chat" id="chat"><input id="chatIn" autocomplete="off" placeholder="Pergunte ou registre: lucro líquido de Mogi · quanto falta para não fechar no vermelho · Meta Ads 500 hoje"><button class="btn">Enviar</button></form>
   <div id="chatOut"></div>
@@ -1356,6 +1354,22 @@ function render() {
   document.getElementById('nAlertas').textContent = nAl; document.getElementById('nAlertas').style.display = nAl ? '' : 'none';
   registrarMesAtual();
   vGeral(); REGRAS.unidades.forEach(vUnidade); vAno(); vVit(); vARec(); vRec(); vFin(); vCom(); vRoi(); vAle(); vPen(); vReg();
+  dobrar();
+  if (!DOB_OBS && window.MutationObserver) { DOB_OBS = new MutationObserver(function () { dobrar(); }); document.querySelectorAll('.view').forEach(function (v) { DOB_OBS.observe(v, { childList: true }); }); }
+}
+// Detalhes longos ficam recolhidos (clique no título para abrir); lembra o que você abriu
+var DOB_ABERTOS = {}, DOB_OBS = null;
+function dobrar() {
+  document.querySelectorAll('.box.dob').forEach(function (b) {
+    if (b.querySelector(':scope > details')) return;
+    var lb = b.querySelector(':scope > .lbl'); if (!lb) return;
+    var k = (b.closest('.view') || {}).id + '|' + lb.textContent.replace(/[\d.,R$\s-]+/g, ' ').slice(0, 60);
+    var d = document.createElement('details'), sm = document.createElement('summary');
+    sm.className = 'lbl'; sm.innerHTML = lb.innerHTML; d.appendChild(sm); lb.remove();
+    while (b.firstChild) d.appendChild(b.firstChild);
+    b.appendChild(d); if (DOB_ABERTOS[k]) d.open = true;
+    d.addEventListener('toggle', function () { DOB_ABERTOS[k] = d.open; });
+  });
 }
 
 function card(lbl, v, m, opt) { opt = opt || {}; return '<div class="box ' + (opt.box || '') + '"><div class="lbl">' + lbl + (opt.tag || '') + '</div><div class="v ' + (opt.cls || '') + '">' + v + '</div>' + (m ? '<div class="m">' + m + '</div>' : '') + (opt.extra || '') + '</div>'; }
@@ -1394,9 +1408,9 @@ function vGeral() {
   h += faixaAno();
   var q8 = q;
   var cardQ = function (x) { return '<div class="box q k-' + (x[4] || 'n') + '"><div class="qn">' + x[0] + '</div><div class="v ' + x[4] + '">' + x[1] + '</div>' + (x[5] || '') + '</div>'; };
-  h += '<div class="sec">Indicadores do mês</div><div class="grid g4">' + q8.slice(0, 4).map(cardQ).join('') + '</div>';
+  h += '<details class="mais"><summary>Ver todos os indicadores do mês</summary><div class="grid g4">' + q8.slice(0, 4).map(cardQ).join('') + '</div>';
   h += '<div class="grid g4 mt">' + q8.slice(4, 8).map(cardQ).join('') + '</div>';
-  h += '<div class="grid g4 mt">' + q8.slice(8).map(cardQ).join('') + '</div>';
+  h += '<div class="grid g4 mt">' + q8.slice(8).map(cardQ).join('') + '</div></details>';
   document.getElementById('v-geral').innerHTML = h;
 }
 
@@ -1725,7 +1739,7 @@ function pRec(v, rec) { return rec ? pct(v / rec, 1) : '—'; }
 function tabelaUnidadeAno(t, u, ano) {
   var SIT = { relatorio: 'Relatório', lacuna: 'Sem relatório · coberto pelo seguinte', estimativa: 'Estimativa' };
   var T = { recebidas: 0, imposto: 0, saiu: 0, resultado: 0, mkt: 0, depois: 0 }, acum = 0, n = 0;
-  var h = '<div class="box mt"><div class="lbl">' + u + ' · ' + ano + ' mês a mês <em>lucro bruto = a receber − imposto − custos · custos = gastos dos relatórios, cada um no mês escrito na descrição (estimativa pela média quando o salário ainda não chegou) + custo operacional + provisão (sem o imposto) · marketing = investido no mês, sem o que já veio descontado no relatório</em></div><div class="tw"><table><thead><tr><th>Mês</th><th>Situação</th><th class="r">A receber</th><th class="r">Imposto</th><th class="r">Custos (sem imposto)</th><th class="r">Lucro bruto</th><th class="r">Investimento em marketing</th><th class="r">Lucro líquido</th><th class="r">Acumulado</th><th></th></tr></thead><tbody>';
+  var h = '<div class="box mt dob"><div class="lbl">' + u + ' · ' + ano + ' mês a mês <em>lucro bruto = a receber − imposto − custos · custos = gastos dos relatórios, cada um no mês escrito na descrição (estimativa pela média quando o salário ainda não chegou) + custo operacional + provisão (sem o imposto) · marketing = investido no mês, sem o que já veio descontado no relatório</em></div><div class="tw"><table><thead><tr><th>Mês</th><th>Situação</th><th class="r">A receber</th><th class="r">Imposto</th><th class="r">Custos (sem imposto)</th><th class="r">Lucro bruto</th><th class="r">Investimento em marketing</th><th class="r">Lucro líquido</th><th class="r">Acumulado</th><th></th></tr></thead><tbody>';
   t.meses.forEach(function (m) {
     var x = (m.unidades || {})[u]; if (!x || x.resultado == null) return;
     var mk = r2((x.investido || 0) - (x.invNoRel || 0)); n++;
@@ -1940,18 +1954,18 @@ function vARec() {
     + '<tr class="tot"><td>Total</td><td class="r">' + L.length + '</td><td class="r">' + brl(soma2(emDia, function (x) { return x.valor; })) + '</td><td class="r">' + brl(soma2(atr, function (x) { return x.valor; })) + '</td><td class="r"><b>' + brl(tot) + '</b></td></tr></tbody></table></div></div>';
   // proposta a proposta
   var ord = L.slice().sort(function (a, b) { return a.prevista < b.prevista ? -1 : a.prevista > b.prevista ? 1 : b.valor - a.valor; });
-  h += '<div class="box mt"><div class="lbl">Proposta a proposta</div><div class="tw rol"><table><thead><tr><th>Data prevista</th><th>Situação</th><th>Unidade</th><th>Cliente</th><th>Operadora</th><th>Proposta</th><th>Cadastro</th><th class="r">Parcela</th><th>Mês da parcela</th><th class="r">Valor</th><th></th></tr></thead><tbody>'
+  h += '<div class="box mt dob"><div class="lbl">Proposta a proposta</div><div class="tw rol"><table><thead><tr><th>Data prevista</th><th>Situação</th><th>Unidade</th><th>Cliente</th><th>Operadora</th><th>Proposta</th><th>Cadastro</th><th class="r">Parcela</th><th>Mês da parcela</th><th class="r">Valor</th><th></th></tr></thead><tbody>'
     + ord.map(function (x) { return '<tr><td>' + x.prevista.split('-').reverse().join('/') + '</td><td>' + (x.situacao === 'atrasada' ? '<span class="pill er">atrasada ' + x.dias + ' dias</span>' : '<span class="pill ok">em dia</span>') + '</td><td>' + x.unidade + '</td><td>' + esc(x.cliente) + '</td><td>' + esc(x.operadora) + '</td><td>' + esc(x.proposta) + '</td><td>' + x.cadastro.split('-').reverse().join('/') + '</td><td class="r">' + x.parcela + 'ª</td><td>' + mesLabel(x.comp) + '</td><td class="r ' + (x.situacao === 'atrasada' ? 'rd' : 'gr') + '">' + brl(x.valor) + '</td><td>' + (x.situacao === 'atrasada' && x.tipo === 'erp' ? '<button class="btn gh sm" data-a="cancelarProposta" data-p="' + x.id + '" title="A proposta foi cancelada: tirar do a receber">Cancelada</button>' : '') + '</td></tr>'; }).join('')
     + '</tbody></table></div><div class="m mt">Data prevista = vencimento da parcela no SisWeb (sem vencimento: 30 dias depois do último pagamento). Passou da data → atrasada e vai para o próximo recebimento. Sem receber em 90 dias → sai da conta do mês e o mês fica com o que realmente entrou.</div></div>';
   // canceladas pela Optas
   var canc = livroReceber().itens.filter(function (it) { return it.situacao === 'cancelada'; }), cp = {};
   canc.forEach(function (it) { var g = cp[it.c.id] = cp[it.c.id] || { c: it.c, unidade: it.unidade, n: 0, v: 0, info: it.cancelada }; g.n++; g.v = r2(g.v + it.valor); });
-  if (canc.length) h += '<div class="box mt"><div class="lbl">Propostas canceladas <em>marcadas por você · fora do a receber · ' + Object.keys(cp).length + (Object.keys(cp).length === 1 ? ' proposta · ' : ' propostas · ') + brl(soma2(canc, function (x) { return x.valor; })) + ' que não vamos receber</em></div><div class="tw"><table><thead><tr><th>Cancelada em</th><th>Unidade</th><th>Cliente</th><th>Operadora</th><th>Proposta</th><th class="r">Parcelas não recebidas</th><th class="r">Valor não recebido</th><th></th></tr></thead><tbody>'
+  if (canc.length) h += '<div class="box mt dob"><div class="lbl">Propostas canceladas <em>marcadas por você · fora do a receber · ' + Object.keys(cp).length + (Object.keys(cp).length === 1 ? ' proposta · ' : ' propostas · ') + brl(soma2(canc, function (x) { return x.valor; })) + ' que não vamos receber</em></div><div class="tw"><table><thead><tr><th>Cancelada em</th><th>Unidade</th><th>Cliente</th><th>Operadora</th><th>Proposta</th><th class="r">Parcelas não recebidas</th><th class="r">Valor não recebido</th><th></th></tr></thead><tbody>'
     + Object.keys(cp).map(function (k) { var g = cp[k]; return '<tr><td>' + String(g.info.data || '').split('-').reverse().join('/') + '</td><td>' + g.unidade + '</td><td>' + esc(g.c.cliente || '') + '</td><td>' + esc(g.c.operadora) + '</td><td>' + esc(g.c.numero) + '</td><td class="r">' + g.n + '</td><td class="r rd">' + brl(g.v) + '</td><td><button class="btn gh sm" data-a="reativarProposta" data-p="' + k + '">Desfazer</button></td></tr>'; }).join('')
     + '</tbody></table></div><div class="m mt">O que já foi recebido dessas propostas continua contando. As parcelas não recebidas saem do a receber de todos os meses, que ficam só com o que realmente entrou.</div></div>';
   // fora da conta
   var perd = livroReceber().itens.filter(function (it) { return it.situacao === 'perdida'; });
-  if (perd.length) h += '<div class="box mt"><div class="lbl">Não recebidas em 90 dias <em>fora da conta · ' + perd.length + ' parcelas · ' + brl(soma2(perd, function (x) { return x.valor; })) + '</em></div><div class="tw rol"><table><thead><tr><th>Data prevista</th><th>Unidade</th><th>Cliente</th><th>Operadora</th><th>Proposta</th><th class="r">Parcela</th><th>Mês da parcela</th><th class="r">Valor</th></tr></thead><tbody>'
+  if (perd.length) h += '<div class="box mt dob"><div class="lbl">Não recebidas em 90 dias <em>fora da conta · ' + perd.length + ' parcelas · ' + brl(soma2(perd, function (x) { return x.valor; })) + '</em></div><div class="tw rol"><table><thead><tr><th>Data prevista</th><th>Unidade</th><th>Cliente</th><th>Operadora</th><th>Proposta</th><th class="r">Parcela</th><th>Mês da parcela</th><th class="r">Valor</th></tr></thead><tbody>'
     + perd.slice().sort(function (a, b) { return b.valor - a.valor; }).map(function (it) { return '<tr><td>' + it.prevista.split('-').reverse().join('/') + '</td><td>' + it.unidade + '</td><td>' + esc(it.c.cliente || '') + '</td><td>' + esc(it.c.operadora) + '</td><td>' + esc(it.c.numero) + '</td><td class="r">' + it.parcela + 'ª</td><td>' + mesLabel(it.comp) + '</td><td class="r rd">' + brl(it.valor) + '</td></tr>'; }).join('')
     + '</tbody></table></div></div>';
   el.innerHTML = h;
@@ -1983,16 +1997,16 @@ function vRec() {
   // Fora do ERP (vendas antigas e vitalício da carteira)
   var fora = X.linhas.filter(function (l) { return !l.erp; }), porAno = {};
   fora.forEach(function (l) { var k = (l.cadastro || '????').slice(0, 4) + '|' + l.tipo; porAno[k] = porAno[k] || { n: 0, v: 0 }; porAno[k].n++; porAno[k].v = r2(porAno[k].v + l.liquido); });
-  h += '<div class="box mt"><div class="lbl">Recebido de propostas que não estão no SisWeb <em>vendas anteriores e vitalício da carteira · entra no a receber do mês do pagamento</em></div><div class="tw"><table><thead><tr><th>Ano do cadastro</th><th>Tipo</th><th class="r">Linhas</th><th class="r">Líquido</th></tr></thead><tbody>'
+  h += '<div class="box mt dob"><div class="lbl">Recebido de propostas que não estão no SisWeb <em>vendas anteriores e vitalício da carteira · entra no a receber do mês do pagamento</em></div><div class="tw"><table><thead><tr><th>Ano do cadastro</th><th>Tipo</th><th class="r">Linhas</th><th class="r">Líquido</th></tr></thead><tbody>'
     + Object.keys(porAno).sort().map(function (k) { var p = k.split('|'); return '<tr><td>' + p[0] + '</td><td>' + (p[1] === 'vitalicio' ? 'Vitalício' : 'Agenciamento') + '</td><td class="r">' + porAno[k].n + '</td><td class="r gr">' + brl(porAno[k].v) + '</td></tr>'; }).join('')
     + '</tbody></table></div></div>';
   // Tipos de crédito/débito e o que o painel faz com cada um
   var porTipo = {}; X.creditos_debitos.forEach(function (c) { var t = tipoCD(c.descricao), k = t[0]; porTipo[k] = porTipo[k] || { t: t, n: 0, v: 0 }; porTipo[k].n++; porTipo[k].v = r2(porTipo[k].v + c.liquido); });
-  h += '<div class="box mt"><div class="lbl">Créditos e débitos por tipo</div><div class="tw"><table><thead><tr><th></th><th>Tipo</th><th>Como entra</th><th class="r">Lançamentos</th><th class="r">Total</th></tr></thead><tbody>'
+  h += '<div class="box mt dob"><div class="lbl">Créditos e débitos por tipo</div><div class="tw"><table><thead><tr><th></th><th>Tipo</th><th>Como entra</th><th class="r">Lançamentos</th><th class="r">Total</th></tr></thead><tbody>'
     + Object.keys(porTipo).sort().map(function (k) { var x = porTipo[k]; return '<tr><td><b>' + k + '</b></td><td>' + x.t[1] + '</td><td>' + (/receita|custo/.test(x.t[3]) ? 'pelo sinal: com "-" é custo, sem sinal soma no a receber' : CD_ACAO[x.t[3]]) + '</td><td class="r">' + x.n + '</td><td class="r ' + (x.v < 0 ? 'rd' : 'gr') + '">' + brl(x.v) + '</td></tr>'; }).join('')
     + '</tbody></table></div></div>';
   // Créditos e débitos
-  h += '<div class="box mt"><div class="lbl">Créditos e débitos dos extratos</div><div class="tw rol"><table><thead><tr><th>Pagamento</th><th>Unidade</th><th>Descrição</th><th class="r">Valor</th></tr></thead><tbody>'
+  h += '<div class="box mt dob"><div class="lbl">Créditos e débitos dos extratos</div><div class="tw rol"><table><thead><tr><th>Pagamento</th><th>Unidade</th><th>Descrição</th><th class="r">Valor</th></tr></thead><tbody>'
     + X.creditos_debitos.slice().sort(function (a, b) { return a.mes < b.mes ? 1 : -1; }).map(function (c) { return '<tr><td>' + mesLabel(c.mes) + (mesDevido(c) !== c.mes ? '<br><small class="mu">conta em ' + mesLabel(mesDevido(c)) + '</small>' : '') + '</td><td>' + c.unidade + '</td><td style="white-space:normal">' + esc(c.descricao) + '</td><td class="r ' + (c.liquido < 0 ? 'rd' : 'gr') + '">' + brl(c.liquido) + '</td></tr>'; }).join('')
     + '</tbody></table></div></div>';
   el.innerHTML = h;
@@ -2007,7 +2021,7 @@ function carteiraMes(mes, u) {
   return { tem: tem, parcelas: L.length, contratos: ks.length, acumuladas: L.length - ks.length, mensal: soma2(ks, function (k) { return c[k].vl_parcela; }), mensalParcelas: soma2(L, function (l) { return l.vl_parcela; }) };
 }
 function blocoCarteira(ano) {
-  var us = REGRAS.unidades, h = '<div class="box mt"><div class="lbl">Carteira de vitalício por unidade · ' + ano + ' <em>cada contrato conta uma vez</em></div><div class="tw"><table><thead><tr><th>Mês</th>'
+  var us = REGRAS.unidades, h = '<div class="box mt dob"><div class="lbl">Carteira de vitalício por unidade · ' + ano + ' <em>cada contrato conta uma vez</em></div><div class="tw"><table><thead><tr><th>Mês</th>'
     + us.map(function (u) { return '<th class="r">' + u + ' · contratos</th><th class="r">Mensalidades</th><th class="r">Parcelas acumuladas</th>'; }).join('') + '</tr></thead><tbody>';
   for (var m = 1; m <= 12; m++) {
     var k = ano + '-' + String(m).padStart(2, '0'); if (k > R.mes) break;
@@ -2027,7 +2041,7 @@ function composicaoAno(ano) {
   return { grupos: lst, n: lst.reduce(function (t, g) { return t + g.n; }, 0), mensal: soma2(lst, function (g) { return g.mensal; }), liquido: soma2(lst, function (g) { return g.liquido; }) };
 }
 function blocoComposicao(ano) {
-  var c = composicaoAno(ano), h = '<div class="box mt"><div class="lbl">Carteira recorrente × vendas novas · ' + ano + ' <em>todas as parcelas pagas nos relatórios</em></div><div class="tw"><table><thead><tr><th></th><th class="r">Parcelas</th><th class="r">Mensalidades</th><th class="r">% das mensalidades</th><th class="r">Comissão líquida</th><th class="r">% da comissão</th></tr></thead><tbody>';
+  var c = composicaoAno(ano), h = '<div class="box mt dob"><div class="lbl">Carteira recorrente × vendas novas · ' + ano + ' <em>todas as parcelas pagas nos relatórios</em></div><div class="tw"><table><thead><tr><th></th><th class="r">Parcelas</th><th class="r">Mensalidades</th><th class="r">% das mensalidades</th><th class="r">Comissão líquida</th><th class="r">% da comissão</th></tr></thead><tbody>';
   c.grupos.forEach(function (g, i) { h += (i === 4 ? '<tr style="background:var(--green-t)">' : '<tr>') + '<td><b>' + g.nome + '</b></td><td class="r">' + g.n + '</td><td class="r">' + brl(g.mensal) + '</td><td class="r">' + pct(c.mensal ? g.mensal / c.mensal : null, 1) + '</td><td class="r gr">' + brl(g.liquido) + '</td><td class="r"><b>' + pct(c.liquido ? g.liquido / c.liquido : null, 1) + '</b></td></tr>'; });
   return h + '<tr class="tot"><td>Total</td><td class="r">' + c.n + '</td><td class="r">' + brl(c.mensal) + '</td><td class="r">100%</td><td class="r">' + brl(c.liquido) + '</td><td class="r">100%</td></tr></tbody></table></div></div>';
 }
@@ -2061,7 +2075,7 @@ function vVit() {
   } else h += '<div class="empty">Nenhum vitalício recebido neste mês.</div>';
   h += '</div>';
   // mês a mês
-  h += '<div class="box mt"><div class="lbl">' + ano + ' mês a mês <em>recebido</em></div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Parcelas pagas</th><th class="r">Mensalidades</th><th class="r">% recebido</th><th class="r">Recebido</th><th class="r">Líquido</th></tr></thead><tbody>';
+  h += '<div class="box mt dob"><div class="lbl">' + ano + ' mês a mês <em>recebido</em></div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Parcelas pagas</th><th class="r">Mensalidades</th><th class="r">% recebido</th><th class="r">Recebido</th><th class="r">Líquido</th></tr></thead><tbody>';
   var tl = 0, tm = 0, tr = 0, tq = 0;
   for (var m = 1; m <= 12; m++) {
     var k = ano + '-' + String(m).padStart(2, '0'); if (k > R.mes) break;
@@ -2236,7 +2250,7 @@ function blocoMedias() {
   REGRAS.unidades.forEach(function (u) {
     var rows = md.t[u], com = rows.filter(function (x) { return x.n; }), n = com.length || 1;
     var med = { n: sum(com, function (x) { return x.n; }) / n, vidas: sum(com, function (x) { return x.vidas; }) / n, producao: r2(sum(com, function (x) { return x.producao; }) / n), primeira: r2(sum(com, function (x) { return x.primeira; }) / n) };
-    h += '<div class="box"><div class="lbl">' + u + ' <em>vendas fora do projeto · SisWeb · data de cadastro</em></div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Propostas</th><th class="r">Vidas</th><th class="r">Produção</th><th class="r">1ª parcela</th><th class="r">Ticket médio</th></tr></thead><tbody>'
+    h += '<div class="box dob"><div class="lbl">' + u + ' <em>vendas fora do projeto · SisWeb · data de cadastro</em></div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Propostas</th><th class="r">Vidas</th><th class="r">Produção</th><th class="r">1ª parcela</th><th class="r">Ticket médio</th></tr></thead><tbody>'
       + rows.map(function (x) { return '<tr><td>' + mesLabel(x.mes) + '</td><td class="r">' + x.n + '</td><td class="r">' + x.vidas + '</td><td class="r">' + brl(x.producao) + '</td><td class="r gr">' + brl(x.primeira) + '</td><td class="r">' + (x.n ? brl(r2(x.producao / x.n)) : '—') + '</td></tr>'; }).join('')
       + '<tr class="tot"><td>Média por mês (' + com.length + ' meses)</td><td class="r">' + med.n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '</td><td class="r">' + med.vidas.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '</td><td class="r">' + brl(med.producao) + '</td><td class="r">' + brl(med.primeira) + '</td><td class="r">' + (med.n ? brl(r2(med.producao / med.n)) : '—') + '</td></tr></tbody></table></div></div>';
   });
@@ -2244,7 +2258,7 @@ function blocoMedias() {
   // Vendedores: meses gravados no painel (a partir de novembro/2026) + mês atual
   var hist = {}; Object.keys(ESTADO.fechamentos).forEach(function (k) { (ESTADO.fechamentos[k].vendedores || []).forEach(function (v) { (hist[v.nome] = hist[v.nome] || {})[k] = v; }); });
   R.vendedores.forEach(function (v) { (hist[v.nome] = hist[v.nome] || {})[R.mes] = { nome: v.nome, unidade: v.unidade, prodHap: v.prodHap, prodFora: v.prodFora, vidas: v.vidasProjeto }; });
-  h += '<div class="box mt"><div class="lbl">Vendedores · média por mês <em>meses registrados no painel</em></div><div class="tw"><table><thead><tr><th>Vendedor(a)</th><th>Unidade</th><th class="r">Meses</th><th class="r">Projeto Hapvida / mês</th><th class="r">Fora do projeto / mês</th><th class="r">Total / mês</th><th class="r">Vidas implantadas / mês</th></tr></thead><tbody>'
+  h += '<div class="box mt dob"><div class="lbl">Vendedores · média por mês <em>meses registrados no painel</em></div><div class="tw"><table><thead><tr><th>Vendedor(a)</th><th>Unidade</th><th class="r">Meses</th><th class="r">Projeto Hapvida / mês</th><th class="r">Fora do projeto / mês</th><th class="r">Total / mês</th><th class="r">Vidas implantadas / mês</th></tr></thead><tbody>'
     + Object.keys(hist).sort().map(function (nm) { var ms = Object.keys(hist[nm]).map(function (k) { return hist[nm][k]; }), n = ms.length, a = sum(ms, function (x) { return x.prodHap || 0; }) / n, b = sum(ms, function (x) { return x.prodFora || 0; }) / n, vv = ms.filter(function (x) { return x.vidas != null; });
       return '<tr><td><b>' + esc(nm) + '</b></td><td>' + (ms[0].unidade || '') + '</td><td class="r">' + n + '</td><td class="r">' + brl(r2(a)) + '</td><td class="r">' + brl(r2(b)) + '</td><td class="r"><b>' + brl(r2(a + b)) + '</b></td><td class="r">' + (vv.length ? (sum(vv, function (x) { return x.vidas; }) / vv.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—') + '</td></tr>'; }).join('')
     + '</tbody></table></div><div class="m mt">Vendas até novembro/2026 ficam sem vendedor (não serão atribuídas). A partir de dezembro/2026 o vendedor responsável de cada venda é informado pela Optas, e a média cresce a cada mês registrado no painel.</div></div>';
@@ -2490,7 +2504,7 @@ function vPen() {
   var h = '<div class="box brd"><div class="lbl">Pendências para finalizar a modelagem <em>mantidas separadas das regras confirmadas</em></div><div class="tw"><table><thead><tr><th>#</th><th>Pendência</th><th>O que falta</th><th>Como o painel trata hoje</th></tr></thead><tbody>';
   PENDENCIAS.forEach(function (p) { h += '<tr><td><b>' + p[0] + '</b></td><td style="white-space:normal;min-width:160px"><b>' + p[1] + '</b></td><td style="white-space:normal;min-width:280px">' + p[2] + '</td><td style="white-space:normal;min-width:220px" class="m">' + p[3] + '</td></tr>'; });
   h += '</tbody></table></div><div class="note">Resolvidas: base do ROI (ROI sobre as vendas), categorias de investimento (registro por nome de campanha) origem dos contratos (não é mais necessária para o ROI), acúmulo da reserva (passa para o mês seguinte), feriados (nacionais, estaduais, Carnaval, 25/1 nas duas unidades e 1/9 em Mogi), custo (vale o relatório), salário (relatório ou média dos últimos 3 relatórios), custo operacional de Mogi R$ 2.300,00 (aluguel, água, luz, internet; Consolação não tem), agenciamento fora do SisWeb (conta), pagamento (cai na data de previsão, sem nota fiscal), grade de comissões (Trasmontano PF, São Cristóvão, MedSênior PME já estão na grade; sem vitalício informado = não tem), investimentos (100% lançados) e Kolmeya (sem cruzamento: o sistema já sabe de onde veio o cliente).</div></div>';
-  h += '<div class="box mt"><div class="lbl">Fora do escopo desta etapa</div><p class="m">Distribuição de lucros entre W3G e sócias · média de comissões para provisionamento da folha · controle individual de salários fixos · CPL/ROI avançado sem atribuição confiável · conciliação detalhada por pagamento de operadora · estornos, cancelamentos, descontos e recebimentos parciais.</p></div>';
+  h += '<div class="box mt dob"><div class="lbl">Fora do escopo desta etapa</div><p class="m">Distribuição de lucros entre W3G e sócias · média de comissões para provisionamento da folha · controle individual de salários fixos · CPL/ROI avançado sem atribuição confiável · conciliação detalhada por pagamento de operadora · estornos, cancelamentos, descontos e recebimentos parciais.</p></div>';
   document.getElementById('v-pen').innerHTML = h;
 }
 
@@ -2502,7 +2516,7 @@ function vReg() {
     var fx = REGRAS.faixas[u];
     h += '<div class="m mt" style="font-weight:700;color:var(--ink)">' + u + '</div><div class="tw"><table><tbody>' + fx.map(function (f, i) { return '<tr><td>' + (fx[i + 1] ? brl(f.de || 1) + ' a ' + brl(fx[i + 1].de - 0.01) : 'A partir de ' + brl(f.de)) + '</td><td class="r"><span class="tier">' + pct(f.pct) + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
   });
-  h += '</div><div class="box" style="grid-column:1/-1"><div class="lbl">Comissões que a Optas recebe <em>' + REGRAS.versaoGrade + '</em></div>';
+  h += '</div><div class="box dob" style="grid-column:1/-1"><div class="lbl">Comissões que a Optas recebe <em>' + REGRAS.versaoGrade + '</em></div>';
   var pp = function (x) { return x ? pct(x) : '—'; };
   var linhaG = function (nome, g, destaque) {
     var parc = g.parc, dem = parc.slice(5).map(function (x, k) { return x ? (k + 6) + 'ª ' + pct(x) : ''; }).filter(Boolean).join(' · ');
@@ -2523,7 +2537,7 @@ function vReg() {
   h += '<div class="grid g3 mt">' + card('Imposto', '15% ou 6,5%', 'Sobre agenciamento e vitalício, pela coluna % Adm. do relatório. 8,50%: a W3G paga metade do imposto; a Optas paga 6,5% sobre o valor que sobrou. 0,00%: a Optas paga 15%. Mês sem relatório: 15% sobre tudo. Não é descontado do vendedor.', { box: 'dk' })
     + card('Reserva de marketing', '15%', 'Sobre a produção mensal (soma das mensalidades dos contratos efetivos). Destinação do resultado, não despesa.', { box: 'dk' })
     + card('Vitalício', 'depois da última parcela', 'Começa no mês seguinte à última parcela de agenciamento e segue enquanto o contrato estiver ativo, com o % da grade.', { box: 'dk' }) + '</div>';
-  h += '<div class="sec">Fórmulas do sistema <small>cada regra nova entra aqui</small></div><div class="grid g2">'
+  h += '<details class="mais"><summary>Fórmulas do sistema (cada regra nova entra aqui)</summary><div class="grid g2">'
     + regra('Vendedor no Projeto Hapvida', 'Comissão = 15% da mensalidade das vendas do projeto + valor por vida: 25 a 34 vidas R$ 20 · 35 a 49 R$ 25 · 50 ou mais R$ 35 (sobre todas as vidas IMPLANTADAS no mês; abaixo de 25 não paga)', 'Vendas fora do projeto seguem a faixa da unidade. A faixa é atingida com a produção total do vendedor (projeto + fora) e o percentual incide sobre as vendas fora do projeto.')
     + regra('Regra do relatório (vale primeiro)', 'Mês com relatório de pagamento: a receber = Σ valores positivos do Líquido (última coluna) · custos = Σ valores com "-" do Líquido + custo operacional + provisão + imposto. Seja o que for.', 'Decisão de 26/11/2026. Mês de referência = previsão do relatório. Imposto: 6,5% sobre o líquido das linhas com % Adm. 8,50% (a W3G paga metade); 15% sobre o resto. Mês sem relatório antes de um relatório (lacuna): só operacional e provisão. Mês depois do último relatório: estimativa (parcelas ainda não pagas + média da folha) até o relatório chegar.')
     + regra('Custo da operação', 'Custo da operação = folha do relatório de pagamento (sem salário no relatório: média dos últimos 3 relatórios) + custo operacional + custos lançados no relatório', 'Decisão de 26/11/2026: vale o relatório; a estrutura informada só é usada sem nenhum relatório. Custo operacional = Mogi R$ 2.300,00 (aluguel, água, luz, internet); Consolação não tem.')
@@ -2545,15 +2559,28 @@ function vReg() {
     + regra('Arredondamento em centavos', 'Cada valor é arredondado em centavos (meio centavo para cima) no momento do cálculo · total = soma exata das linhas', 'Comissão por vendedor; a receber por proposta; imposto = 15% do a receber da unidade, rateado entre as propostas centavo a centavo; consolidado = soma das unidades.')
     + regra('A receber · vitalício', 'Vitalício do mês = Σ (valor mensal × % de vitalício) dos contratos ativos depois da última parcela de agenciamento', 'Parcela = meses desde o início do contrato + 1. Cancelados saem a partir do mês do cancelamento. Comparado com o recebido dos relatórios das operadoras.')
     + regra('Comissão do vendedor', 'Faixa = pela produção total do mês (projeto + fora) · Comissão fora = produção fora do projeto × percentual da faixa', 'Sem médias históricas.')
-    + '</div>';
+    + '</div></details>';
   document.getElementById('v-reg').innerHTML = h;
 }
 
 /* =====================================================================
    7. NAVEGAÇÃO E INICIALIZAÇÃO
    ===================================================================== */
+var GRUPOS = {
+  resumo: [['geral', 'Mês'], ['ano', 'Ano'], ['ale', 'Alertas']],
+  unidades: [['consolacao', 'Consolação'], ['mogi', 'Mogi']],
+  dinheiro: [['arec', 'A receber'], ['rec', 'Recebimentos'], ['vit', 'Vitalício'], ['fin', 'Financeiro']],
+  vendas: [['com', 'Comercial'], ['roi', 'ROI e investimentos']],
+  ajustes: [['pen', 'Pendências'], ['reg', 'Regras']]
+};
+function grupoDe(v) { for (var g in GRUPOS) if (GRUPOS[g].some(function (x) { return x[0] === v; })) return g; return 'resumo'; }
 function show(v) {
-  document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.dataset.v === v); });
+  if (GRUPOS[v]) v = (GRUPOS[v].filter(function (x) { return document.getElementById('v-' + x[0]); })[0] || ['geral'])[0];
+  if (!document.getElementById('v-' + v)) v = 'geral';
+  var g = grupoDe(v), nAl = (document.getElementById('nAlertas') || {}).textContent;
+  document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.dataset.g === g); });
+  var subs = GRUPOS[g].filter(function (x) { return document.getElementById('v-' + x[0]); });
+  document.getElementById('subtabs').innerHTML = subs.length > 1 ? subs.map(function (x) { return '<button class="stab' + (x[0] === v ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + (x[0] === 'ale' && +nAl ? ' <span class="n">' + nAl + '</span>' : '') + '</button>'; }).join('') : '';
   document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
   try { localStorage.setItem('optas_tab', v); } catch (e) {}
   if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
@@ -2585,7 +2612,8 @@ document.addEventListener('pointerdown', function (e) {
   function up() { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); tw.classList.remove('arr'); if (mov) document.addEventListener('click', function cap(ev) { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); }
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
 });
-document.getElementById('tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) show(b.dataset.v); });
+document.getElementById('tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) show(b.dataset.g); });
+document.getElementById('subtabs').addEventListener('click', function (e) { var b = e.target.closest('.stab'); if (b) show(b.dataset.v); });
 
 /* Adapta a escala à tela: até 1600px o layout é fluido; acima disso (monitores grandes, TVs)
    o painel inteiro aumenta na proporção da largura, ocupando a tela toda. */
@@ -2654,7 +2682,7 @@ function calcVitalicioBase(mes) { var bak = ESTADO.vitRecebido; ESTADO.vitRecebi
 function regrasDemo() { /* grade completa: nada fictício */ }
 function mesReferenciaDe(rot) { var n = norm(rot); for (var i = 0; i < 12; i++) if (n.indexOf(norm(MESES[i])) === 0) return ((rot.match(/(20\d\d)/) || [])[1] || new Date().getFullYear()) + '-' + String(i + 1).padStart(2, '0'); return null; }
 function iniciar() {
-  if (PUBLICADO) ['pen', 'reg'].forEach(function (v) { var b = document.querySelector('.tab[data-v="' + v + '"]'), sc = document.getElementById('v-' + v); if (b) b.remove(); if (sc) sc.remove(); });
+  if (PUBLICADO) { ['pen', 'reg'].forEach(function (v) { var sc = document.getElementById('v-' + v); if (sc) sc.remove(); }); var bt = document.querySelector('.tab[data-g="ajustes"]'); if (bt) bt.remove(); }
   // Atualização automática: outra aba/janela salvou dados → recalcula tudo
   window.addEventListener('storage', function (e) { if (e.key === LS_KEY && !GAS && !DEMO) { ESTADO = normEstado(carregarEstadoLocal()); render(); } });
   var tab = location.hash.slice(1); if (!tab) { try { tab = localStorage.getItem('optas_tab'); } catch (e) {} }
@@ -2663,7 +2691,7 @@ function iniciar() {
       var x = typeof r === 'string' ? JSON.parse(r) : r;
       FONTE = x && x.dados ? x.dados : SNAPSHOT; FONTE_DESC = x && x.dados ? 'painel gerencial integrado (PipeRun + ASI) · atualizado às ' + (FONTE.atualizado || '—') : SNAPSHOT_ORIGEM + ' — integração indisponível';
       ESTADO = normEstado(x && x.estado ? JSON.parse(x.estado) : null);
-      render(); if (tab) show(tab);
+      render(); show(tab || 'geral');
     }).withFailureHandler(function () { FONTE = SNAPSHOT; FONTE_DESC = SNAPSHOT_ORIGEM; render(); }).optasCarregar();
     setInterval(function () { google.script.run.withSuccessHandler(function (r) { var x = typeof r === 'string' ? JSON.parse(r) : r; if (x && x.dados) { FONTE = x.dados; render(); } }).optasCarregar(); }, 5 * 60 * 1000);
   } else {
@@ -2671,7 +2699,7 @@ function iniciar() {
     ESTADO = normEstado(DEMO ? JSON.parse(JSON.stringify(ESTADO_DEMO)) : carregarEstadoLocal());
     if (DEMO) { regrasDemo(); ESTADO.contratos = contratosDemo(SNAPSHOT).concat(historicoDemo(SNAPSHOT)); ESTADO.carteira = carteiraDemo(); ESTADO.vitRecebido = vitRecebidoDemo(); }
     if (DEMO) { var bn = document.createElement('div'); bn.className = 'demo'; bn.innerHTML = '<b>MODO EXEMPLO</b> · produção e comissões dos vendedores são reais (painel de 23/11 18:53). Propostas (operadoras, clientes, CPF/CNPJ, vidas), vendas de agosto a outubro, carteira, vitalício recebido, investimentos e os meses de janeiro a outubro são <b>fictícios</b>, só para visualizar o layout.'; document.querySelector('.wrap').insertBefore(bn, document.getElementById('tabs')); }
-    render(); if (tab && document.getElementById('v-' + tab)) show(tab);
+    render(); show(tab || 'geral');
   }
 }
 iniciar();
