@@ -808,3 +808,8 @@ Pedido: "guarda todas as informações, apaga tudo do frontend, quero apenas uma
   - Por funcionário: salário 1.686,00 no mês + VR 38,32 + VT 22,54 por dia útil. Os dias úteis são de segunda a sexta, menos os feriados da cidade de cada unidade.
   - Funcionários: Consolação 5 até nov/2026 e 4 a partir de dez/2026 (um desligado em 01/12/2026); Mogi 4. Vale para todos os meses de 2026. Fica em `REGRAS.custoFixo`.
   - 2026 (jan–nov): receita (ato da venda) 305.573,43 − custo fixo 290.459,80 (Consolação 161.501,80 · Mogi 128.958,00) = **15.113,63**.
+- **Atualização (01/12/2026): a tela única mostra só novembro e dezembro/2026, sem imposto.** Os meses anteriores continuam guardados, só não aparecem.
+  - Resultado = receita (ato da venda) − custo fixo − comissão dos vendedores, pela grade da unidade e do Projeto Hapvida.
+  - Mínimo de vendas para não fechar no vermelho = custo fixo + comissão, **sem imposto**.
+  - Novembro: Consolação 25.711,68 − 14.211,70 − 5.714,24 = 5.785,74 · Mogi 23.671,62 − 11.369,36 − 7.204,86 = 5.097,40 · Optas 10.883,14 (mínimo 38.500,16).
+  - Dezembro: ainda sem vendas registradas. Custo fixo 24.199,36 (Consolação 4 funcionários e Mogi 4, 22 dias úteis), que é o mínimo a vender.

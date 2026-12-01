@@ -2512,8 +2512,45 @@ function custoFixoMes(k, u) {
   o.total = r2(r2(o.salario + o.vr) + o.vt); return o;
 }
 function salBen(k, u) { return soma2(u ? [u] : REGRAS.unidades, function (x) { return custoFixoMes(k, x).total; }); }
+// Tela única (01/12/2026): só novembro e dezembro/2026. Sem imposto.
+//   Receita = ato da venda (1ª parcela) · Custo fixo = funcionários × (salário + (VR + VT) × dias úteis)
+//   Comissão dos vendedores = grade de comissão (faixas da unidade + Projeto Hapvida) sobre a produção do mês
+//   Resultado = receita − custo fixo − comissão · Mínimo de vendas = custo fixo + comissão (sem imposto)
+var MESES_TELA = ['2026-11', '2026-12'];
+function comissaoVendMes(k, u) {
+  if (k === R.mes) return soma2(u ? [u] : REGRAS.unidades, function (x) { return R.unidades[x].comissao || 0; });
+  var m = ESTADO.fechamentos[k]; if (!m || !m.vendedores) return null;
+  return soma2(m.vendedores.filter(function (v) { return !u || v.unidade === u; }), function (v) { return v.comissao || 0; });
+}
+function linhaTela(k, u) {
+  var m = ESTADO.fechamentos[k], us = u ? [u] : REGRAS.unidades, tem = !!(m && m.unidades);
+  var o = { k: k, tem: tem, receita: tem ? soma2(us, function (x) { return (m.unidades[x] || {}).primeira || 0; }) : 0, custo: salBen(k, u), comissao: comissaoVendMes(k, u) };
+  o.semCom = o.comissao == null; if (o.semCom) o.comissao = 0;
+  o.minimo = r2(o.custo + o.comissao); o.resultado = r2(o.receita - o.minimo);
+  o.sem = tem ? us.filter(function (x) { return modoMes(k, x) !== 'relatorio'; }) : [];
+  o.func = soma2(us, function (x) { return funcionariosNoMes(x, k); }); o.du = diasUteis(k, us[0]).n;
+  return o;
+}
+function vSimples(el) {
+  var u = vRes.u || '', cor = function (v) { return v >= 0 ? 'gr' : 'rd'; };
+  var h = '<div class="subtabs" style="margin:0 0 14px">' + [['', 'Optas (as duas)']].concat(REGRAS.unidades.map(function (x) { return [x, x]; })).map(function (x) { return '<button class="stab' + (x[0] === u ? ' on' : '') + '" data-a="resUnid" data-p="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  h += '<div class="grid g2">' + MESES_TELA.map(function (k) { var o = linhaTela(k, u);
+    var falta = r2(o.minimo - o.receita);
+    return '<div class="box"><div class="lbl">' + (u || 'Optas') + ' · ' + mesLabel(k) + (!o.tem ? ' <span class="tag pend">sem vendas registradas ainda</span>' : o.sem.length ? ' <span class="tag pend">sem relatório' + (u ? '' : ' · ' + o.sem.join(', ')) + '</span>' : '') + '</div>'
+      + '<table class="dre"><tbody>'
+      + '<tr class="h"><td>Receita (ato da venda · 1ª parcela)</td><td class="r gr">' + brl(o.receita) + '</td></tr>'
+      + '<tr class="ded"><td>− Custo fixo <small class="mu">' + o.func + ' func. · ' + o.du + ' dias úteis</small></td><td class="r rd">' + brl(o.custo) + '</td></tr>'
+      + '<tr class="ded"><td>− Comissão dos vendedores <small class="mu">grade de comissão' + (o.semCom ? ' · sem vendas registradas' : '') + '</small></td><td class="r rd">' + brl(o.comissao) + '</td></tr>'
+      + '<tr class="h"><td>= Resultado</td><td class="r ' + cor(o.resultado) + '"><b>' + brl(o.resultado) + '</b></td></tr>'
+      + '</tbody></table>'
+      + '<div class="mins mt"><div class="mrow"><span>Mínimo de vendas para não fechar no vermelho <small class="mu">custo fixo + comissão · sem imposto</small></span><b>' + brl(o.minimo) + '</b></div>'
+      + '<div class="mrow"><span>' + (falta > 0 ? 'Falta vender' : 'Acima do mínimo') + '</span><b class="' + (falta > 0 ? 'rd' : 'gr') + '">' + brl(Math.abs(falta)) + '</b></div></div></div>'; }).join('') + '</div>';
+  h += '<p class="m mt"><b>Receita</b> = ato da venda: 100% da 1ª parcela, como vem no relatório do SisWeb (mês sem relatório: 1ª parcela das propostas do SisWeb). <b>Custo fixo</b> = por funcionário: salário R$ 1.686,00 + VR R$ 38,32 e VT R$ 22,54 por dia útil · Consolação 5 funcionários em novembro e 4 a partir de dezembro · Mogi 4. <b>Comissão dos vendedores</b> = grade de comissão de cada unidade sobre a produção do mês (Projeto Hapvida: 15% + valor por vida). Sem imposto.</p>';
+  el.innerHTML = h;
+}
 function vRes(qual) {
   var el = document.getElementById('v-' + qual); if (!el) return;
+  if (qual === 'rc') return vSimples(el);
   var ano = +R.mes.slice(0, 4), u = vRes.u || '', ks = mesesDoAno(ano), simples = qual === 'rc';
   var ms = ks.map(function (k) { var m = ESTADO.fechamentos[k], o = resMes(m, u); o.k = k;
     if (simples) { o.receita = o.primeira; o.custo = salBen(k, u); o.resultado = r2(o.receita - o.custo); }   // 01/12/2026: receita = só o ato da venda (1ª parcela)
