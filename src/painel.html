@@ -2501,10 +2501,18 @@ function resMes(m, u) {
   o.resultado = r2(o.receita - o.custo); o.outros = r2(r2(o.imposto + o.provisao) + o.mkt); o.final = r2(o.resultado - o.outros);
   return o;
 }
+// Salário + benefícios do mês (pedido de 01/12/2026: a 1ª aba só tem esse custo). Mês com relatório: itens A (salário) e C (benefícios),
+// no mês escrito na descrição, com a estimativa pela média de 3 meses quando ainda não chegou. Mês sem relatório: média de salário + benefícios.
+function salBen(k, u) {
+  return soma2(u ? [u] : REGRAS.unidades, function (x) { var c = custosUnidade(x, k);
+    if (c.comp) return soma2(c.comp.sai.filter(function (s) { return s.t && (s.t[0] === 'A' || s.t[0] === 'C'); }), function (s) { return s.valor; });
+    return c.folhaRel != null ? c.folhaRel : r2(r2((c.salariosBrutos || 0) + (c.vr || 0)) + (c.vt || 0)); });
+}
 function vRes(qual) {
   var el = document.getElementById('v-' + qual); if (!el) return;
   var ano = +R.mes.slice(0, 4), u = vRes.u || '', ks = mesesDoAno(ano), simples = qual === 'rc';
   var ms = ks.map(function (k) { var m = ESTADO.fechamentos[k], o = resMes(m, u); o.k = k;
+    if (simples) { o.custo = salBen(k, u); o.resultado = r2(o.receita - o.custo); }
     o.sem = (u ? [u] : REGRAS.unidades).filter(function (x) { return modoMes(k, x) !== 'relatorio'; }); return o; });
   var T = { receita: 0, custo: 0, resultado: 0, imposto: 0, provisao: 0, mkt: 0, outros: 0, final: 0 };
   ms.forEach(function (o) { Object.keys(T).forEach(function (c) { T[c] = r2(T[c] + o[c]); }); });
@@ -2512,11 +2520,11 @@ function vRes(qual) {
   var h = '<div class="subtabs" style="margin:0 0 14px">' + [['', 'Optas (as duas)']].concat(REGRAS.unidades.map(function (x) { return [x, x]; })).map(function (x) { return '<button class="stab' + (x[0] === u ? ' on' : '') + '" data-a="resUnid" data-p="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   var bloco = function (lbl, v, cls, sub) { return '<div class="box"><div class="lbl">' + lbl + '</div><div class="v ' + cls + '">' + brl(v) + '</div>' + (sub ? '<div class="m">' + sub + '</div>' : '') + '</div>'; };
   if (simples) {
-    h += '<div class="grid g3">' + bloco('Receita · ' + ano, T.receita, 'gr', 'tudo que entrou') + bloco('Custo de operação · ' + ano, T.custo, 'rd', 'gastos dos relatórios + custo operacional') + bloco('Resultado · ' + ano, T.resultado, cor(T.resultado), T.receita ? 'margem ' + pct(T.resultado / T.receita, 1) : '') + '</div>';
-    h += '<div class="box mt"><div class="lbl">' + (u || 'Optas') + ' · receita × custo de operação, mês a mês</div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Receita</th><th class="r">Custo de operação</th><th class="r">Resultado</th><th class="r">Margem</th></tr></thead><tbody>'
+    h += '<div class="grid g3">' + bloco('Receita · ' + ano, T.receita, 'gr', 'tudo que entrou') + bloco('Salário e benefícios · ' + ano, T.custo, 'rd', 'dos relatórios, cada um no mês dele') + bloco('Resultado · ' + ano, T.resultado, cor(T.resultado), T.receita ? 'margem ' + pct(T.resultado / T.receita, 1) : '') + '</div>';
+    h += '<div class="box mt"><div class="lbl">' + (u || 'Optas') + ' · receita − salário e benefícios, mês a mês</div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Receita</th><th class="r">Salário e benefícios</th><th class="r">Resultado</th><th class="r">Margem</th></tr></thead><tbody>'
       + ms.map(function (o) { return '<tr><td>' + mesLabel(o.k) + (o.sem.length ? ' <span class="tag pend">sem relatório' + (u ? '' : ' · ' + o.sem.join(', ')) + '</span>' : '') + '</td><td class="r gr">' + brl(o.receita) + '</td><td class="r rd">' + brl(o.custo) + '</td><td class="r ' + cor(o.resultado) + '"><b>' + brl(o.resultado) + '</b></td><td class="r mu">' + (o.receita ? pct(o.resultado / o.receita, 1) : '—') + '</td></tr>'; }).join('')
       + '<tr class="tot"><td><b>Total</b></td><td class="r gr"><b>' + brl(T.receita) + '</b></td><td class="r rd"><b>' + brl(T.custo) + '</b></td><td class="r ' + cor(T.resultado) + '"><b>' + brl(T.resultado) + '</b></td><td class="r mu">' + (T.receita ? pct(T.resultado / T.receita, 1) : '—') + '</td></tr></tbody></table></div>'
-      + '<p class="m mt"><b>Receita</b> = tudo que entrou: parcelas, vitalício (o da Consolação não conta, não vai para a Joana) e créditos dos relatórios. <b>Custo de operação</b> = gastos dos relatórios, cada um no mês escrito na descrição (estimativa pela média quando o salário ainda não chegou), + custo operacional + comissões dos vendedores nos meses sem relatório. Imposto, provisão e marketing ficam na aba <b>Com outros custos</b>.</p></div>';
+      + '<p class="m mt"><b>Receita</b> = tudo que entrou nos relatórios: parcelas, vitalício (o da Consolação não conta) e créditos. <b>Salário e benefícios</b> = o que veio nos relatórios, cada um no mês escrito na descrição; mês em que ainda não chegou = média dos últimos 3 meses.</p></div>';
   } else {
     h += '<div class="grid g4">' + bloco('Resultado da operação · ' + ano, T.resultado, cor(T.resultado), 'receita − custo de operação') + bloco('Outros custos · ' + ano, T.outros, 'rd', 'imposto ' + brl(T.imposto) + ' · provisão ' + brl(T.provisao) + ' · marketing ' + brl(T.mkt)) + bloco('Resultado final · ' + ano, T.final, cor(T.final), T.receita ? 'margem ' + pct(T.final / T.receita, 1) : '') + '<div class="box"><div class="lbl">Meses no positivo</div><div class="v">' + ms.filter(function (o) { return o.final >= 0; }).length + ' de ' + ms.length + '</div><div class="m">depois dos outros custos</div></div>' + '</div>';
     h += '<div class="box mt"><div class="lbl">' + (u || 'Optas') + ' · resultado tirando os outros custos, mês a mês</div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Resultado da operação</th><th class="r">Imposto</th><th class="r">Provisão 13º/férias</th><th class="r">Marketing</th><th class="r">Resultado final</th></tr></thead><tbody>'
@@ -2620,13 +2628,21 @@ var GRUPOS = {
   vendas: [['com', 'Comercial'], ['roi', 'ROI e investimentos']],
   ajustes: [['pen', 'Pendências'], ['reg', 'Regras']]
 };
+// 01/12/2026 (pedido do usuário): o painel mostra SÓ as telas liberadas. Todo o resto (cálculos, dados, telas) continua no
+// código e volta quando o usuário pedir: basta pôr o id da tela aqui ('geral','ano','consolacao','arec','chat'...).
+var LIBERADAS = ['rc'];
+function liberada(v) { return LIBERADAS.indexOf(v) >= 0 && !!document.getElementById('v-' + v); }
 function grupoDe(v) { for (var g in GRUPOS) if (GRUPOS[g].some(function (x) { return x[0] === v; })) return g; return 'resumo'; }
 function show(v) {
-  if (GRUPOS[v]) v = (GRUPOS[v].filter(function (x) { return document.getElementById('v-' + x[0]); })[0] || ['geral'])[0];
-  if (!document.getElementById('v-' + v)) v = 'rc';
+  if (GRUPOS[v]) v = (GRUPOS[v].filter(function (x) { return liberada(x[0]); })[0] || [LIBERADAS[0]])[0];
+  if (!liberada(v)) v = LIBERADAS[0];
+  var nLib = 0; document.querySelectorAll('.tab').forEach(function (t) { var n = (GRUPOS[t.dataset.g] || []).filter(function (x) { return liberada(x[0]); }).length; t.style.display = n ? '' : 'none'; nLib += n; });
+  document.getElementById('tabs').style.display = nLib > 1 ? '' : 'none';
+  document.getElementById('chat').style.display = LIBERADAS.indexOf('chat') >= 0 ? '' : 'none';
+  document.getElementById('chatOut').style.display = LIBERADAS.indexOf('chat') >= 0 ? '' : 'none';
   var g = grupoDe(v), nAl = (document.getElementById('nAlertas') || {}).textContent;
   document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.dataset.g === g); });
-  var subs = GRUPOS[g].filter(function (x) { return document.getElementById('v-' + x[0]); });
+  var subs = GRUPOS[g].filter(function (x) { return liberada(x[0]); });
   document.getElementById('subtabs').innerHTML = subs.length > 1 ? subs.map(function (x) { return '<button class="stab' + (x[0] === v ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + (x[0] === 'ale' && +nAl ? ' <span class="n">' + nAl + '</span>' : '') + '</button>'; }).join('') : '';
   document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
   try { localStorage.setItem('optas_tab', v); } catch (e) {}

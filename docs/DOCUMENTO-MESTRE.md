@@ -786,3 +786,13 @@ Pedido: "menos poluição visual e com menos abas, sem apagar dados importantes"
 - **Vitalício da Consolação fora da receita:** ele não vai para a Joana (Verus). Sai da receita e da base do imposto, e continua na aba Vitalício só como informação.
   - Em 2026 (jan–nov): 53.881,67 de vitalício fora e 8.082,26 a menos de imposto.
   - Resultado final da Consolação: de −18.641,91 para −64.441,32.
+
+### Painel enxuto: só o que o usuário liberar (01/12/2026)
+
+Pedido: "guarda todas as informações, apaga tudo do frontend, quero apenas uma aba com um cálculo... conforme eu for falando você vai liberando visualizações".
+
+- **Nada foi apagado do código.** Todos os cálculos, dados, telas e a conferência automática continuam. A lista `LIBERADAS` (src/painel.html) diz quais telas aparecem; hoje é só `['rc']`.
+- Para liberar uma tela, é só pôr o id dela na lista: geral, ano, ale, oc, consolacao, mogi, arec, rec, vit, fin, com, roi, pen, reg e chat (a barra de perguntas).
+- **Tela única hoje:** Receita − Salário e benefícios = Resultado, para Optas, Consolação ou Mogi, no ano e mês a mês.
+  - Salário e benefícios = itens A e C dos relatórios, cada um no mês escrito na descrição, com estimativa pela média de 3 meses quando ainda não chegou. No mês sem relatório: média de salário + benefícios.
+  - 2026 (jan–nov): receita 909.483,44 − salário e benefícios 530.821,52 (Consolação 252.619,63 · Mogi 278.201,89) = **378.661,92**.
