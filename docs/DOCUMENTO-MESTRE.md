@@ -822,3 +822,4 @@ Pedido: "guarda todas as informações, apaga tudo do frontend, quero apenas uma
   - Optas = soma das duas unidades.
   - O custo fixo aparece aberto em salário, VR e VT. Mostra também "vendido até agora" e "falta vender".
   - Dezembro: precisa vender Consolação 28.414,63 · Mogi 24.581,47 · Optas 52.996,10.
+- **Atualização (01/12/2026): pró-labore separado por sócio** (`REGRAS.prolabore`): Joana (Consolação) 10.000,00 · sócia de Mogi 5.000,00. O nome da sócia de Mogi ainda não foi informado.

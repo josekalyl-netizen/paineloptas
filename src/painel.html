@@ -376,6 +376,8 @@ var REGRAS = {
   },
   // Custo fixo da tela única (01/12/2026, informado pelo usuário): por funcionário, salário 1.686,00 no mês + VR 38,32 e VT 22,54 por dia útil.
   // Consolação: 5 funcionários até nov/2026, 4 a partir de dez/2026 (um desligado em 01/12/2026). Mogi: 4. Vale para todos os meses de 2026.
+  // Pró-labore por sócio (01/12/2026). Nome da sócia de Mogi ainda não informado.
+  prolabore: { 'Consolação': [['Joana', 10000.00]], 'Mogi': [['Sócia de Mogi', 5000.00]] },
   custoFixo: { salario: 1686.00, vrDia: 38.32, vtDia: 22.54, funcionarios: { 'Consolação': [['2026-01', 5], ['2026-12', 4]], 'Mogi': [['2026-01', 4]] } },
   custoMensalInformado: 39185.43,                              // referência de outubro/2026 (26/11/2026: não é mais conferido; vale o relatório)
   // VR e VT informados são os totais de OUTUBRO/2026. O sistema tira o valor por dia útil desse mês
@@ -2526,7 +2528,7 @@ function comissaoVendMes(k, u) {
 function linhaTela(k, u, semTaxa) {
   var m = ESTADO.fechamentos[k], us = u ? [u] : REGRAS.unidades, tem = !!(m && m.unidades);
   var o = { k: k, tem: tem, receita: tem ? soma2(us, function (x) { return (m.unidades[x] || {}).primeira || 0; }) : 0, custo: salBen(k, u), comissao: comissaoVendMes(k, u),
-    prolabore: soma2(us, function (x) { return REGRAS.custos[x].pjSocia || 0; }) };   // pró-labore dos sócios (01/12/2026)
+    prolabore: soma2(us, function (x) { return soma2(REGRAS.prolabore[x] || [], function (p) { return p[1]; }); }) };   // pró-labore dos sócios (01/12/2026)
   o.semCom = o.comissao == null; if (o.semCom) o.comissao = 0;
   o.minimo = r2(r2(o.custo + o.prolabore) + o.comissao); o.resultado = r2(o.receita - o.minimo);
   o.sem = tem ? us.filter(function (x) { return modoMes(k, x) !== 'relatorio'; }) : [];
@@ -2556,7 +2558,8 @@ function vSimples(el) {
       + '<tr class="ded"><td style="padding-left:46px"><small>Salário (R$ 1.686,00 × ' + o.func + ')</small></td><td class="r mu"><small>' + brl(o.fixo.salario) + '</small></td></tr>'
       + '<tr class="ded"><td style="padding-left:46px"><small>VR (R$ 38,32 × ' + o.du + ' dias × ' + o.func + ')</small></td><td class="r mu"><small>' + brl(o.fixo.vr) + '</small></td></tr>'
       + '<tr class="ded"><td style="padding-left:46px"><small>VT (R$ 22,54 × ' + o.du + ' dias × ' + o.func + ')</small></td><td class="r mu"><small>' + brl(o.fixo.vt) + '</small></td></tr>'
-      + '<tr class="ded"><td>− Pró-labore dos sócios <small class="mu">' + us2(u) + '</small></td><td class="r rd">' + brl(o.prolabore) + '</td></tr>'
+      + '<tr class="ded"><td>− Pró-labore dos sócios</td><td class="r rd">' + brl(o.prolabore) + '</td></tr>'
+      + (u ? [u] : REGRAS.unidades).map(function (x) { return (REGRAS.prolabore[x] || []).map(function (p) { return '<tr class="ded"><td style="padding-left:46px"><small>' + esc(p[0]) + ' <span class="mu">· ' + x + '</span></small></td><td class="r mu"><small>' + brl(p[1]) + '</small></td></tr>'; }).join(''); }).join('')
       + '<tr class="ded"><td>− Comissão dos vendedores <small class="mu">grade de comissão' + (o.semCom ? ' · sem vendas registradas' : '') + '</small></td><td class="r rd">' + brl(o.comissao) + '</td></tr>'
       + '<tr class="h"><td>= Resultado</td><td class="r ' + cor(o.resultado) + '"><b>' + brl(o.resultado) + '</b></td></tr>'
       + '</tbody></table>'
@@ -2564,7 +2567,7 @@ function vSimples(el) {
       + '<div class="mrow"><span>Vendido até agora</span><b class="gr">' + brl(o.receita) + '</b></div>'
       + '<div class="mrow"><span>' + (o.precisa - o.receita > 0 ? 'Falta vender' : 'Acima do mínimo') + '</span><b class="' + (o.precisa - o.receita > 0 ? 'rd' : 'gr') + '">' + brl(Math.abs(r2(o.precisa - o.receita))) + '</b></div>'
       + '<div class="mrow"><span><small class="mu">Sem contar a comissão: custo fixo + pró-labore</small></span><small class="mu">' + brl(r2(o.custo + o.prolabore)) + '</small></div></div></div>'; }).join('') + '</div>';
-  h += '<p class="m mt"><b>Receita</b> = ato da venda: 100% da 1ª parcela, como vem no relatório do SisWeb (mês sem relatório: 1ª parcela das propostas do SisWeb). <b>Custo fixo</b> = por funcionário: salário R$ 1.686,00 + VR R$ 38,32 e VT R$ 22,54 por dia útil · Consolação 5 funcionários em novembro e 4 a partir de dezembro · Mogi 4. <b>Pró-labore dos sócios</b> = Consolação R$ 10.000,00 · Mogi R$ 5.000,00 por mês. <b>Comissão dos vendedores</b> = grade de comissão de cada unidade sobre a produção do mês (Projeto Hapvida: 15% + valor por vida). <b>Precisa vender</b> = (custo fixo + pró-labore) ÷ (1 − parte das vendas que vira comissão); mês sem vendas ainda usa a parte do último mês com vendas. Sem imposto.</p>';
+  h += '<p class="m mt"><b>Receita</b> = ato da venda: 100% da 1ª parcela, como vem no relatório do SisWeb (mês sem relatório: 1ª parcela das propostas do SisWeb). <b>Custo fixo</b> = por funcionário: salário R$ 1.686,00 + VR R$ 38,32 e VT R$ 22,54 por dia útil · Consolação 5 funcionários em novembro e 4 a partir de dezembro · Mogi 4. <b>Pró-labore dos sócios</b> = por sócio, por mês: ' + REGRAS.unidades.map(function (x) { return (REGRAS.prolabore[x] || []).map(function (p) { return esc(p[0]) + ' (' + x + ') ' + brl(p[1]); }).join(' · '); }).join(' · ') + '. <b>Comissão dos vendedores</b> = grade de comissão de cada unidade sobre a produção do mês (Projeto Hapvida: 15% + valor por vida). <b>Precisa vender</b> = (custo fixo + pró-labore) ÷ (1 − parte das vendas que vira comissão); mês sem vendas ainda usa a parte do último mês com vendas. Sem imposto.</p>';
   el.innerHTML = h;
 }
 function vRes(qual) {
