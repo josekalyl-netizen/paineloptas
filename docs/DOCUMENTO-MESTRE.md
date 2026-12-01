@@ -800,3 +800,4 @@ Pedido: "guarda todas as informações, apaga tudo do frontend, quero apenas uma
   - Em todo mês com relatório, a receita é igual ao "Ato da venda" do resumo do relatório. A checagem foi feita mês a mês, por unidade.
   - Mogi nov/26 ainda não tem relatório. Ali entra a 1ª parcela das propostas do SisWeb: 23.671,62.
   - 2026 (jan–nov): receita 305.573,43 (Consolação 105.598,16 · Mogi 199.975,27) − custo 530.821,52 = **−225.248,09**.
+  - Parcelas seguintes e vitalício: segundo o usuário, serão o lucro, mostrados num **outro painel**. Por enquanto **não aparecem** em nenhuma tela, mas continuam calculados e guardados (aba Recebimentos, Vitalício e Ano, todas escondidas).
