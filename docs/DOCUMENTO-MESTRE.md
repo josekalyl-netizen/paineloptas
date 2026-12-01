@@ -804,3 +804,7 @@ Pedido: "guarda todas as informações, apaga tudo do frontend, quero apenas uma
 - **Atualização (01/12/2026): custo = só salário e benefícios do relatório SisWeb, sem estimativa.** Itens A (salário, inclusive o da Joana) e C (benefícios), no mês escrito na descrição. O mês cujo salário ou benefício ainda não veio fica sem esse custo, até o relatório chegar.
   - 2026 (jan–nov): receita 305.573,43 − custo 419.705,13 (Consolação 230.737,16 · Mogi 188.967,97) = **−114.131,70**.
   - Ainda sem salário no relatório: Mogi set, out e nov; Consolação nov (só os benefícios vieram).
+- **Atualização (01/12/2026): o custo passa a ser o custo fixo informado pelo usuário,** no lugar do salário e benefícios do relatório.
+  - Por funcionário: salário 1.686,00 no mês + VR 38,32 + VT 22,54 por dia útil. Os dias úteis são de segunda a sexta, menos os feriados da cidade de cada unidade.
+  - Funcionários: Consolação 5 até nov/2026 e 4 a partir de dez/2026 (um desligado em 01/12/2026); Mogi 4. Vale para todos os meses de 2026. Fica em `REGRAS.custoFixo`.
+  - 2026 (jan–nov): receita (ato da venda) 305.573,43 − custo fixo 290.459,80 (Consolação 161.501,80 · Mogi 128.958,00) = **15.113,63**.
