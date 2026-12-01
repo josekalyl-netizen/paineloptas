@@ -2494,9 +2494,9 @@ function delInv(id) { if (!confirm('Excluir este lançamento?')) return; if (INV
 //   Resultado final    = resultado − outros custos  (= lucro líquido)
 function resMes(m, u) {
   var xs = u ? [(m.unidades || {})[u]].filter(Boolean) : REGRAS.unidades.map(function (k) { return (m.unidades || {})[k]; }).filter(Boolean);
-  var o = { receita: 0, custo: 0, imposto: 0, provisao: 0, mkt: 0, temRec: false };
+  var o = { receita: 0, primeira: 0, custo: 0, imposto: 0, provisao: 0, mkt: 0, temRec: false };
   xs.forEach(function (x) { if (x.recebidas != null) o.temRec = true;
-    o.receita = r2(o.receita + (x.recebidas || 0)); o.custo = r2(r2(o.custo + (x.fixo || 0)) + (x.comissoes || 0));
+    o.receita = r2(o.receita + (x.recebidas || 0)); o.primeira = r2(o.primeira + (x.primeira || 0)); o.custo = r2(r2(o.custo + (x.fixo || 0)) + (x.comissoes || 0));
     o.imposto = r2(o.imposto + (x.imposto || 0)); o.provisao = r2(o.provisao + (x.provisao || 0)); o.mkt = r2(o.mkt + r2((x.investido || 0) - (x.invNoRel || 0))); });
   o.resultado = r2(o.receita - o.custo); o.outros = r2(r2(o.imposto + o.provisao) + o.mkt); o.final = r2(o.resultado - o.outros);
   return o;
@@ -2512,7 +2512,7 @@ function vRes(qual) {
   var el = document.getElementById('v-' + qual); if (!el) return;
   var ano = +R.mes.slice(0, 4), u = vRes.u || '', ks = mesesDoAno(ano), simples = qual === 'rc';
   var ms = ks.map(function (k) { var m = ESTADO.fechamentos[k], o = resMes(m, u); o.k = k;
-    if (simples) { o.custo = salBen(k, u); o.resultado = r2(o.receita - o.custo); }
+    if (simples) { o.receita = o.primeira; o.custo = salBen(k, u); o.resultado = r2(o.receita - o.custo); }   // 01/12/2026: receita = só o ato da venda (1ª parcela)
     o.sem = (u ? [u] : REGRAS.unidades).filter(function (x) { return modoMes(k, x) !== 'relatorio'; }); return o; });
   var T = { receita: 0, custo: 0, resultado: 0, imposto: 0, provisao: 0, mkt: 0, outros: 0, final: 0 };
   ms.forEach(function (o) { Object.keys(T).forEach(function (c) { T[c] = r2(T[c] + o[c]); }); });
@@ -2520,11 +2520,11 @@ function vRes(qual) {
   var h = '<div class="subtabs" style="margin:0 0 14px">' + [['', 'Optas (as duas)']].concat(REGRAS.unidades.map(function (x) { return [x, x]; })).map(function (x) { return '<button class="stab' + (x[0] === u ? ' on' : '') + '" data-a="resUnid" data-p="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   var bloco = function (lbl, v, cls, sub) { return '<div class="box"><div class="lbl">' + lbl + '</div><div class="v ' + cls + '">' + brl(v) + '</div>' + (sub ? '<div class="m">' + sub + '</div>' : '') + '</div>'; };
   if (simples) {
-    h += '<div class="grid g3">' + bloco('Receita · ' + ano, T.receita, 'gr', 'tudo que entrou') + bloco('Salário e benefícios · ' + ano, T.custo, 'rd', 'dos relatórios, cada um no mês dele') + bloco('Resultado · ' + ano, T.resultado, cor(T.resultado), T.receita ? 'margem ' + pct(T.resultado / T.receita, 1) : '') + '</div>';
-    h += '<div class="box mt"><div class="lbl">' + (u || 'Optas') + ' · receita − salário e benefícios, mês a mês</div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Receita</th><th class="r">Salário e benefícios</th><th class="r">Resultado</th><th class="r">Margem</th></tr></thead><tbody>'
+    h += '<div class="grid g3">' + bloco('Receita · ' + ano, T.receita, 'gr', 'ato da venda: 1ª parcela') + bloco('Custo · ' + ano, T.custo, 'rd', 'salário e benefícios') + bloco('Resultado · ' + ano, T.resultado, cor(T.resultado), T.receita ? 'margem ' + pct(T.resultado / T.receita, 1) : '') + '</div>';
+    h += '<div class="box mt"><div class="lbl">' + (u || 'Optas') + ' · receita (ato da venda) − custo, mês a mês</div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Receita (ato da venda)</th><th class="r">Custo (salário e benefícios)</th><th class="r">Resultado</th><th class="r">Margem</th></tr></thead><tbody>'
       + ms.map(function (o) { return '<tr><td>' + mesLabel(o.k) + (o.sem.length ? ' <span class="tag pend">sem relatório' + (u ? '' : ' · ' + o.sem.join(', ')) + '</span>' : '') + '</td><td class="r gr">' + brl(o.receita) + '</td><td class="r rd">' + brl(o.custo) + '</td><td class="r ' + cor(o.resultado) + '"><b>' + brl(o.resultado) + '</b></td><td class="r mu">' + (o.receita ? pct(o.resultado / o.receita, 1) : '—') + '</td></tr>'; }).join('')
       + '<tr class="tot"><td><b>Total</b></td><td class="r gr"><b>' + brl(T.receita) + '</b></td><td class="r rd"><b>' + brl(T.custo) + '</b></td><td class="r ' + cor(T.resultado) + '"><b>' + brl(T.resultado) + '</b></td><td class="r mu">' + (T.receita ? pct(T.resultado / T.receita, 1) : '—') + '</td></tr></tbody></table></div>'
-      + '<p class="m mt"><b>Receita</b> = tudo que entrou nos relatórios: parcelas, vitalício (o da Consolação não conta) e créditos. <b>Salário e benefícios</b> = o que veio nos relatórios, cada um no mês escrito na descrição; mês em que ainda não chegou = média dos últimos 3 meses.</p></div>';
+      + '<p class="m mt"><b>Receita</b> = ato da venda: 100% da 1ª parcela das vendas, como vem no relatório (parcelas seguintes, vitalício e créditos não entram). <b>Custo</b> = salário e benefícios, o que veio nos relatórios, cada um no mês escrito na descrição; mês em que ainda não chegou = média dos últimos 3 meses.</p></div>';
   } else {
     h += '<div class="grid g4">' + bloco('Resultado da operação · ' + ano, T.resultado, cor(T.resultado), 'receita − custo de operação') + bloco('Outros custos · ' + ano, T.outros, 'rd', 'imposto ' + brl(T.imposto) + ' · provisão ' + brl(T.provisao) + ' · marketing ' + brl(T.mkt)) + bloco('Resultado final · ' + ano, T.final, cor(T.final), T.receita ? 'margem ' + pct(T.final / T.receita, 1) : '') + '<div class="box"><div class="lbl">Meses no positivo</div><div class="v">' + ms.filter(function (o) { return o.final >= 0; }).length + ' de ' + ms.length + '</div><div class="m">depois dos outros custos</div></div>' + '</div>';
     h += '<div class="box mt"><div class="lbl">' + (u || 'Optas') + ' · resultado tirando os outros custos, mês a mês</div><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Resultado da operação</th><th class="r">Imposto</th><th class="r">Provisão 13º/férias</th><th class="r">Marketing</th><th class="r">Resultado final</th></tr></thead><tbody>'

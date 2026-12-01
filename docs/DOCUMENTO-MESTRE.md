@@ -796,3 +796,7 @@ Pedido: "guarda todas as informações, apaga tudo do frontend, quero apenas uma
 - **Tela única hoje:** Receita − Salário e benefícios = Resultado, para Optas, Consolação ou Mogi, no ano e mês a mês.
   - Salário e benefícios = itens A e C dos relatórios, cada um no mês escrito na descrição, com estimativa pela média de 3 meses quando ainda não chegou. No mês sem relatório: média de salário + benefícios.
   - 2026 (jan–nov): receita 909.483,44 − salário e benefícios 530.821,52 (Consolação 252.619,63 · Mogi 278.201,89) = **378.661,92**.
+- **Atualização (01/12/2026):** a receita da tela passou a ser **só o ato da venda (100% da 1ª parcela)**. Parcelas seguintes, vitalício e créditos não entram. O custo é salário + benefícios.
+  - Em todo mês com relatório, a receita é igual ao "Ato da venda" do resumo do relatório. A checagem foi feita mês a mês, por unidade.
+  - Mogi nov/26 ainda não tem relatório. Ali entra a 1ª parcela das propostas do SisWeb: 23.671,62.
+  - 2026 (jan–nov): receita 305.573,43 (Consolação 105.598,16 · Mogi 199.975,27) − custo 530.821,52 = **−225.248,09**.
