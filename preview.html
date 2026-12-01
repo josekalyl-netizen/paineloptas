@@ -2523,7 +2523,7 @@ function comissaoVendMes(k, u) {
   var m = ESTADO.fechamentos[k]; if (!m || !m.vendedores) return null;
   return soma2(m.vendedores.filter(function (v) { return !u || v.unidade === u; }), function (v) { return v.comissao || 0; });
 }
-function linhaTela(k, u) {
+function linhaTela(k, u, semTaxa) {
   var m = ESTADO.fechamentos[k], us = u ? [u] : REGRAS.unidades, tem = !!(m && m.unidades);
   var o = { k: k, tem: tem, receita: tem ? soma2(us, function (x) { return (m.unidades[x] || {}).primeira || 0; }) : 0, custo: salBen(k, u), comissao: comissaoVendMes(k, u),
     prolabore: soma2(us, function (x) { return REGRAS.custos[x].pjSocia || 0; }) };   // pró-labore dos sócios (01/12/2026)
@@ -2531,7 +2531,17 @@ function linhaTela(k, u) {
   o.minimo = r2(r2(o.custo + o.prolabore) + o.comissao); o.resultado = r2(o.receita - o.minimo);
   o.sem = tem ? us.filter(function (x) { return modoMes(k, x) !== 'relatorio'; }) : [];
   o.func = soma2(us, function (x) { return funcionariosNoMes(x, k); }); o.du = diasUteis(k, us[0]).n;
+  o.fixo = { salario: 0, vr: 0, vt: 0 }; us.forEach(function (x) { var c = custoFixoMes(k, x); o.fixo.salario = r2(o.fixo.salario + c.salario); o.fixo.vr = r2(o.fixo.vr + c.vr); o.fixo.vt = r2(o.fixo.vt + c.vt); });
+  if (!semTaxa) { var tx = taxaComissao(k, u); o.taxa = tx.taxa; o.taxaDe = tx.de; o.precisa = tx.taxa < 1 ? r2(r2(o.custo + o.prolabore) / (1 - tx.taxa)) : null;
+    if (!u) { o.precisa = soma2(REGRAS.unidades, function (x) { return linhaTela(k, x).precisa || 0; }); o.taxa = o.precisa ? 1 - r2(o.custo + o.prolabore) / o.precisa : o.taxa; } }   // Optas = soma das unidades
   return o;
+}
+// Mínimo com comissão (01/12/2026): a comissão cresce com as vendas. Taxa = comissão ÷ receita do próprio mês;
+// sem vendas no mês, usa a do último mês da tela que teve vendas. Precisa vender = (custo fixo + pró-labore) ÷ (1 − taxa).
+function taxaComissao(k, u) {
+  var ks = MESES_TELA.filter(function (x) { return x <= k; }).reverse();
+  for (var i = 0; i < ks.length; i++) { var o = linhaTela(ks[i], u, true); if (o.receita > 0 && o.comissao > 0) return { taxa: o.comissao / o.receita, de: ks[i] }; }
+  return { taxa: 0, de: null };
 }
 function us2(u) { return (u ? [u] : REGRAS.unidades).map(function (x) { return x + ' ' + brl(REGRAS.custos[x].pjSocia || 0); }).join(' · '); }
 function vSimples(el) {
@@ -2543,13 +2553,18 @@ function vSimples(el) {
       + '<table class="dre"><tbody>'
       + '<tr class="h"><td>Receita (ato da venda · 1ª parcela)</td><td class="r gr">' + brl(o.receita) + '</td></tr>'
       + '<tr class="ded"><td>− Custo fixo <small class="mu">' + o.func + ' func. · ' + o.du + ' dias úteis</small></td><td class="r rd">' + brl(o.custo) + '</td></tr>'
+      + '<tr class="ded"><td style="padding-left:46px"><small>Salário (R$ 1.686,00 × ' + o.func + ')</small></td><td class="r mu"><small>' + brl(o.fixo.salario) + '</small></td></tr>'
+      + '<tr class="ded"><td style="padding-left:46px"><small>VR (R$ 38,32 × ' + o.du + ' dias × ' + o.func + ')</small></td><td class="r mu"><small>' + brl(o.fixo.vr) + '</small></td></tr>'
+      + '<tr class="ded"><td style="padding-left:46px"><small>VT (R$ 22,54 × ' + o.du + ' dias × ' + o.func + ')</small></td><td class="r mu"><small>' + brl(o.fixo.vt) + '</small></td></tr>'
       + '<tr class="ded"><td>− Pró-labore dos sócios <small class="mu">' + us2(u) + '</small></td><td class="r rd">' + brl(o.prolabore) + '</td></tr>'
       + '<tr class="ded"><td>− Comissão dos vendedores <small class="mu">grade de comissão' + (o.semCom ? ' · sem vendas registradas' : '') + '</small></td><td class="r rd">' + brl(o.comissao) + '</td></tr>'
       + '<tr class="h"><td>= Resultado</td><td class="r ' + cor(o.resultado) + '"><b>' + brl(o.resultado) + '</b></td></tr>'
       + '</tbody></table>'
-      + '<div class="mins mt"><div class="mrow"><span>Mínimo de vendas para não fechar no vermelho <small class="mu">custo fixo + pró-labore + comissão · sem imposto</small></span><b>' + brl(o.minimo) + '</b></div>'
-      + '<div class="mrow"><span>' + (falta > 0 ? 'Falta vender' : 'Acima do mínimo') + '</span><b class="' + (falta > 0 ? 'rd' : 'gr') + '">' + brl(Math.abs(falta)) + '</b></div></div></div>'; }).join('') + '</div>';
-  h += '<p class="m mt"><b>Receita</b> = ato da venda: 100% da 1ª parcela, como vem no relatório do SisWeb (mês sem relatório: 1ª parcela das propostas do SisWeb). <b>Custo fixo</b> = por funcionário: salário R$ 1.686,00 + VR R$ 38,32 e VT R$ 22,54 por dia útil · Consolação 5 funcionários em novembro e 4 a partir de dezembro · Mogi 4. <b>Pró-labore dos sócios</b> = Consolação R$ 10.000,00 · Mogi R$ 5.000,00 por mês. <b>Comissão dos vendedores</b> = grade de comissão de cada unidade sobre a produção do mês (Projeto Hapvida: 15% + valor por vida). Sem imposto.</p>';
+      + '<div class="mins mt"><div class="mrow"><span><b>Precisa vender no mês</b> <small class="mu">ato da venda · já pagando a comissão (' + pct(o.taxa, 0) + ' das vendas' + (o.taxaDe && o.taxaDe !== k ? ', taxa de ' + mesLabel(o.taxaDe).toLowerCase() : '') + ') · sem imposto</small></span><b>' + brl(o.precisa) + '</b></div>'
+      + '<div class="mrow"><span>Vendido até agora</span><b class="gr">' + brl(o.receita) + '</b></div>'
+      + '<div class="mrow"><span>' + (o.precisa - o.receita > 0 ? 'Falta vender' : 'Acima do mínimo') + '</span><b class="' + (o.precisa - o.receita > 0 ? 'rd' : 'gr') + '">' + brl(Math.abs(r2(o.precisa - o.receita))) + '</b></div>'
+      + '<div class="mrow"><span><small class="mu">Sem contar a comissão: custo fixo + pró-labore</small></span><small class="mu">' + brl(r2(o.custo + o.prolabore)) + '</small></div></div></div>'; }).join('') + '</div>';
+  h += '<p class="m mt"><b>Receita</b> = ato da venda: 100% da 1ª parcela, como vem no relatório do SisWeb (mês sem relatório: 1ª parcela das propostas do SisWeb). <b>Custo fixo</b> = por funcionário: salário R$ 1.686,00 + VR R$ 38,32 e VT R$ 22,54 por dia útil · Consolação 5 funcionários em novembro e 4 a partir de dezembro · Mogi 4. <b>Pró-labore dos sócios</b> = Consolação R$ 10.000,00 · Mogi R$ 5.000,00 por mês. <b>Comissão dos vendedores</b> = grade de comissão de cada unidade sobre a produção do mês (Projeto Hapvida: 15% + valor por vida). <b>Precisa vender</b> = (custo fixo + pró-labore) ÷ (1 − parte das vendas que vira comissão); mês sem vendas ainda usa a parte do último mês com vendas. Sem imposto.</p>';
   el.innerHTML = h;
 }
 function vRes(qual) {

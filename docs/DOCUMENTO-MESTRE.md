@@ -816,3 +816,9 @@ Pedido: "guarda todas as informações, apaga tudo do frontend, quero apenas uma
 - **Atualização (01/12/2026): pró-labore dos sócios no custo.** Consolação 10.000,00 (Joana) e Mogi 5.000,00 por mês (`REGRAS.custos[u].pjSocia`). Entra no resultado e no mínimo de vendas.
   - Novembro: Consolação −4.214,26 · Mogi 97,40 · Optas −4.116,86 (mínimo 53.500,16).
   - Dezembro: mínimo de vendas sem vendas ainda = Consolação 22.099,68 · Mogi 17.099,68 · Optas 39.199,36.
+- **Atualização (01/12/2026): "Precisa vender no mês" já com a comissão,** na aba única.
+  - Precisa vender = (custo fixo + pró-labore) ÷ (1 − parte das vendas que vira comissão).
+  - A parte da comissão é comissão ÷ receita do próprio mês. Mês ainda sem vendas usa a do último mês com vendas: hoje, novembro, com Consolação 22,22% e Mogi 30,44%.
+  - Optas = soma das duas unidades.
+  - O custo fixo aparece aberto em salário, VR e VT. Mostra também "vendido até agora" e "falta vender".
+  - Dezembro: precisa vender Consolação 28.414,63 · Mogi 24.581,47 · Optas 52.996,10.
