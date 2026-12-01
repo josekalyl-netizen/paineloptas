@@ -813,3 +813,6 @@ Pedido: "guarda todas as informações, apaga tudo do frontend, quero apenas uma
   - Mínimo de vendas para não fechar no vermelho = custo fixo + comissão, **sem imposto**.
   - Novembro: Consolação 25.711,68 − 14.211,70 − 5.714,24 = 5.785,74 · Mogi 23.671,62 − 11.369,36 − 7.204,86 = 5.097,40 · Optas 10.883,14 (mínimo 38.500,16).
   - Dezembro: ainda sem vendas registradas. Custo fixo 24.199,36 (Consolação 4 funcionários e Mogi 4, 22 dias úteis), que é o mínimo a vender.
+- **Atualização (01/12/2026): pró-labore dos sócios no custo.** Consolação 10.000,00 (Joana) e Mogi 5.000,00 por mês (`REGRAS.custos[u].pjSocia`). Entra no resultado e no mínimo de vendas.
+  - Novembro: Consolação −4.214,26 · Mogi 97,40 · Optas −4.116,86 (mínimo 53.500,16).
+  - Dezembro: mínimo de vendas sem vendas ainda = Consolação 22.099,68 · Mogi 17.099,68 · Optas 39.199,36.
