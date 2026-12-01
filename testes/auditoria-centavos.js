@@ -79,13 +79,14 @@ const path = require('path');
             const Ls = EXTRATOS.linhas.filter(l => l.mes === k && unidadeCanon(l.unidade) === u), Cs = EXTRATOS.creditos_debitos.filter(c => c.mes === k && unidadeCanon(c.unidade) === u), /* sem exceções: positivo = entrada, negativo = saída */ pos = a => a.filter(v => v > 0).reduce((t, v) => t + v, 0);
             ok(k + ' ' + u + ' relatório: 1ª parcela', x.primeira, pos(Ls.filter(l => l.tipo !== 'vitalicio' && l.parc === 1).map(l => l.liquido)));
             ok(k + ' ' + u + ' relatório: parcelas seguintes', x.anteriores, pos(Ls.filter(l => l.tipo !== 'vitalicio' && l.parc !== 1).map(l => l.liquido)));
-            ok(k + ' ' + u + ' relatório: vitalício', x.vitalicio, pos(Ls.filter(l => l.tipo === 'vitalicio').map(l => l.liquido)));
+            const vf = vitConta(u) ? 0 : pos(Ls.filter(l => l.tipo === 'vitalicio').map(l => l.liquido));   // vitalício da Consolação fora (01/12/2026)
+            ok(k + ' ' + u + ' relatório: vitalício', x.vitalicio, vitConta(u) ? pos(Ls.filter(l => l.tipo === 'vitalicio').map(l => l.liquido)) : 0);
             ok(k + ' ' + u + ' relatório: créditos positivos', x.outrasReceitas, pos(Cs.map(c => c.liquido)));
-            ok(k + ' ' + u + ' relatório: a receber = Σ positivos', x.recebidas, pos(Ls.map(l => l.liquido)) + pos(Cs.map(c => c.liquido)));
+            ok(k + ' ' + u + ' relatório: a receber = Σ positivos (sem o vitalício que não conta)', x.recebidas, pos(Ls.map(l => l.liquido)) + pos(Cs.map(c => c.liquido)) - vf);
             // custos (26/11/2026): cada "-" dos relatórios no mês escrito na descrição (de qualquer relatório) + linhas negativas do mês + estimativa + operacional
             const cu = custosUnidade(u, k), devidos = EXTRATOS.creditos_debitos.filter(c => c.liquido < 0 && unidadeCanon(c.unidade) === u && mesDevido(c) === k), est = cu.comp.sai.filter(s => s.est);
             ok(k + ' ' + u + ' relatório: custos = Σ "-" do mês devido + estimativa + operacional', cu.fixo, -Ls.filter(l => l.liquido < 0).reduce((t, l) => t + l.liquido, 0) - devidos.reduce((t, c) => t + c.liquido, 0) + est.reduce((t, s) => t + s.valor, 0) + REGRAS.custos[u].operacional);
-            ok(k + ' ' + u + ' relatório: a receber − débitos do relatório = Σ líquido do relatório', x.recebidas - relatorioMes(k, u).custosRel, EXTRATOS.extratos.filter(e => e.mes === k && unidadeCanon(e.unidade) === u).reduce((t, e) => t + e.comissoes_liquido, 0) + Cs.reduce((t, c) => t + c.liquido, 0));
+            ok(k + ' ' + u + ' relatório: a receber + vitalício fora − débitos do relatório = Σ líquido do relatório', x.recebidas + vf - relatorioMes(k, u).custosRel, EXTRATOS.extratos.filter(e => e.mes === k && unidadeCanon(e.unidade) === u).reduce((t, e) => t + e.comissoes_liquido, 0) + Cs.reduce((t, c) => t + c.liquido, 0));
           } else if (md === 'lacuna') { ok(k + ' ' + u + ' lacuna: a receber 0', x.recebidas, 0); const cu = custosUnidade(u, k), devidos = EXTRATOS.creditos_debitos.filter(c => c.liquido < 0 && unidadeCanon(c.unidade) === u && mesDevido(c) === k);
             ok(k + ' ' + u + ' lacuna: custos = Σ "-" do mês devido + estimativa + operacional', cu.fixo, -devidos.reduce((t, c) => t + c.liquido, 0) + cu.comp.sai.filter(s => s.est).reduce((t, s) => t + s.valor, 0) + REGRAS.custos[u].operacional); }
           else ok(k + ' ' + u + ' outras receitas', x.outrasReceitas || 0, lancExtratos(k, u).receitas);
@@ -151,6 +152,7 @@ const path = require('path');
       const a = resumoAno(+R.mes.slice(0, 4)); a.meses.forEach(m => { if (m.resultado != null) { ok(m.mes + ' lucro bruto', m.resultado, m.recebidas - m.saiu); ok(m.mes + ' lucro líquido = bruto − investido', m.depois, m.resultado - ((m.investido || 0) - (m.invNoRel || 0))); } });
       // nenhum gasto some nem duplica: Σ de todos os meses devidos (sem estimativa) = Σ de todos os "-" dos relatórios, por unidade
       if (EXTRATOS && EXTRATOS.extratos) REGRAS.unidades.forEach(u => { const ms = new Set(); EXTRATOS.creditos_debitos.forEach(c => { if (unidadeCanon(c.unidade) === u) ms.add(mesDevido(c)); }); EXTRATOS.linhas.forEach(l => { if (unidadeCanon(l.unidade) === u) ms.add(l.mes); });
+        Object.keys(ESTADO.fechamentos).forEach(k => { const m = ESTADO.fechamentos[k]; if (!m.unidades || !m.unidades[u] || m.unidades[u].recebidas == null) return; const o = resMes(m, u); ok(k + ' ' + u + ' resultado final (receita − custo de operação − outros custos) = lucro líquido', o.final, m.unidades[u].depois); });
         ok(u + ' todos os gastos dos relatórios caem em um único mês', [...ms].reduce((t, m) => t + custosCompetencia(m, u).sai.filter(s => !s.est).reduce((a, s) => a + s.valor, 0), 0), -EXTRATOS.creditos_debitos.filter(c => c.liquido < 0 && unidadeCanon(c.unidade) === u).reduce((t, c) => t + c.liquido, 0) - EXTRATOS.linhas.filter(l => l.liquido < 0 && unidadeCanon(l.unidade) === u).reduce((t, l) => t + l.liquido, 0)); });
       // detalhe dos custos (aba Ano): Σ itens = custos do mês, por unidade e no total
       // entradas e saídas: Σ categorias = a receber e custos de cada unidade; resultado = lucro bruto guardado

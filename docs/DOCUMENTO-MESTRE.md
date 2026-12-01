@@ -777,3 +777,12 @@ Pedido: "menos poluição visual e com menos abas, sem apagar dados importantes"
   - Vitalício: mês a mês, carteira por unidade e carteira × vendas novas;
   - Comercial: médias de vendas por mês e média por vendedor;
   - Regras: grade de comissões das operadoras, fórmulas do sistema e "fora do escopo".
+
+### Conta simples e vitalício da Consolação (01/12/2026) — v4.6
+
+- **Duas abas novas no Resumo** (abrem primeiro), cada uma com Optas · Consolação · Mogi:
+  - **Receita × custo:** receita (tudo que entrou) − custo de operação (gastos dos relatórios no mês escrito + custo operacional + comissões nos meses sem relatório) = resultado.
+  - **Com outros custos:** resultado − imposto − provisão − marketing = resultado final, que é o mesmo lucro líquido do painel. A conferência automática checa isso mês a mês, por unidade.
+- **Vitalício da Consolação fora da receita:** ele não vai para a Joana (Verus). Sai da receita e da base do imposto, e continua na aba Vitalício só como informação.
+  - Em 2026 (jan–nov): 53.881,67 de vitalício fora e 8.082,26 a menos de imposto.
+  - Resultado final da Consolação: de −18.641,91 para −64.441,32.
